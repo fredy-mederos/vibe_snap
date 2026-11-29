@@ -21,7 +21,8 @@ public enum SnappingStatus: Equatable, Sendable {
     }
 }
 
-/// The width every custom menu row uses.
+/// The sizes custom menu rows use. Rows are made `width` wide unless the menu is wider (a long item title), then
+/// as wide as the menu, so nothing leaves empty room on the right.
 public enum MenuMetrics {
     public static let width: CGFloat = 300
     public static let inset: CGFloat = 14
@@ -38,9 +39,10 @@ public final class MenuHeaderView: NSView {
     private let toggle = NSSwitch()
     private let onToggle: (Bool) -> Void
 
-    public init(title: String, icon image: NSImage?, onToggle: @escaping (Bool) -> Void) {
+    public init(title: String, icon image: NSImage?, width: CGFloat = MenuMetrics.width,
+                onToggle: @escaping (Bool) -> Void) {
         self.onToggle = onToggle
-        super.init(frame: NSRect(x: 0, y: 0, width: MenuMetrics.width, height: 58))
+        super.init(frame: NSRect(x: 0, y: 0, width: width, height: 58))
         icon.image = image
         icon.imageScaling = .scaleProportionallyUpOrDown
         self.title.stringValue = title
@@ -50,7 +52,7 @@ public final class MenuHeaderView: NSView {
         status.isSelectable = false
         status.maximumNumberOfLines = 2
         // The room between the icon and the switch, less the dot.
-        status.preferredMaxLayoutWidth = MenuMetrics.width - 2 * MenuMetrics.inset - 34 - 10 - 8 - 40 - 12
+        status.preferredMaxLayoutWidth = width - 2 * MenuMetrics.inset - 34 - 10 - 8 - 40 - 12
         toggle.controlSize = .small
         toggle.target = self
         toggle.action = #selector(switched)
@@ -116,13 +118,13 @@ final class DotView: NSView {
 /// How to use it, in two short lines with a symbol each, under a tiny picture of the three columns.
 @MainActor
 public final class MenuHelpView: NSView {
-    public init() {
-        super.init(frame: NSRect(x: 0, y: 0, width: MenuMetrics.width, height: 10))
+    public init(width: CGFloat = MenuMetrics.width) {
+        super.init(frame: NSRect(x: 0, y: 0, width: width, height: 10))
         let rows: [(String, String)] = [
             ("macwindow", L10n.text(.helpDrag)),
             ("arrow.left.and.right", L10n.text(.helpWidth)),
         ]
-        let lines = rows.map { symbol, text in Self.row(symbol: symbol, text: text) }
+        let lines = rows.map { symbol, text in Self.row(symbol: symbol, text: text, width: width) }
         let stack = NSStackView(views: [ColumnsPicture()] + lines)
         stack.orientation = .vertical
         stack.alignment = .leading
@@ -134,7 +136,7 @@ public final class MenuHelpView: NSView {
             stack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: MenuMetrics.inset),
             stack.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -MenuMetrics.inset),
             stack.topAnchor.constraint(equalTo: topAnchor, constant: 4),
-            stack.views[0].widthAnchor.constraint(equalToConstant: MenuMetrics.width - 2 * MenuMetrics.inset),
+            stack.views[0].widthAnchor.constraint(equalToConstant: width - 2 * MenuMetrics.inset),
             stack.views[0].heightAnchor.constraint(equalToConstant: 46),
         ])
         frame.size.height = stack.fittingSize.height + 10
@@ -143,7 +145,7 @@ public final class MenuHelpView: NSView {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
 
-    private static func row(symbol: String, text: String) -> NSView {
+    private static func row(symbol: String, text: String, width: CGFloat) -> NSView {
         let image = NSImageView(image: NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
             ?? NSImage(systemSymbolName: "circle", accessibilityDescription: nil)!)
         image.symbolConfiguration = .init(pointSize: 11, weight: .medium)
@@ -152,7 +154,7 @@ public final class MenuHelpView: NSView {
         image.widthAnchor.constraint(equalToConstant: 18).isActive = true
         let label = NSTextField(wrappingLabelWithString: text)
         label.isSelectable = false
-        label.preferredMaxLayoutWidth = MenuMetrics.width - 2 * MenuMetrics.inset - 24
+        label.preferredMaxLayoutWidth = width - 2 * MenuMetrics.inset - 24
         label.font = .systemFont(ofSize: 11)
         label.textColor = .secondaryLabelColor
         let row = NSStackView(views: [image, label])
@@ -207,7 +209,7 @@ final class ColumnsPicture: NSView {
 public enum MenuSnapshot {
     /// `gap`: room between rows; real menu items with views touch, so 0 matches the menu.
     public static func png(of views: [NSView], appearance: NSAppearance?, gap: CGFloat = 0) -> Data? {
-        let width = MenuMetrics.width
+        let width = views.map(\.frame.width).max() ?? MenuMetrics.width
         let height = views.reduce(0) { $0 + $1.frame.height } + CGFloat(views.count - 1) * gap
         let container = NSView(frame: NSRect(x: 0, y: 0, width: width, height: height))
         container.appearance = appearance

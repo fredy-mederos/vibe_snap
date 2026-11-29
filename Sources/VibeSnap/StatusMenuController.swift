@@ -15,13 +15,8 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
     private let updater: AppUpdater
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
     private let menu = NSMenu()
-    private lazy var header: MenuHeaderView = MenuHeaderView(title: BuildInfo.name, icon: NSApp.applicationIconImage) { [weak self] on in
-        guard let self else { return }
-        snapping.setEnabled(on)
-        header.update(status: status, isEnabled: snapping.isEnabled)
-        refreshIcon()
-    }
-    private let help = MenuHelpView()
+    /// The header in the menu that's open, to update when its switch flips.
+    private var header: MenuHeaderView?
 
     init(snapping: SnappingService, loginItem: LoginItemControlling, systemTiling: SystemTilingSetting,
          settingsWording: SystemSettingsWording, updater: AppUpdater) {
@@ -32,7 +27,6 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         self.updater = updater
         super.init()
         menu.delegate = self
-        header.onWindow = { MenuBackdrop.install(in: $0) }
         menu.autoenablesItems = false
         statusItem.menu = menu
         updater.onChange = { [weak self] in self?.refreshIcon() }
@@ -57,9 +51,30 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
     func menuNeedsUpdate(_ menu: NSMenu) {
         snapping.refresh()
         refreshIcon()
-        menu.removeAllItems()
+        build(menu, rowWidth: MenuMetrics.width)
+        // A long item title (the version, a long language) makes the menu wider than the custom rows, which would
+        // leave empty room on their right: make them again as wide as the menu.
+        let menuWidth = menu.size.width.rounded(.down)
+        if menuWidth > MenuMetrics.width { build(menu, rowWidth: menuWidth) }
+    }
 
+    private func makeHeader(width: CGFloat) -> MenuHeaderView {
+        let header = MenuHeaderView(title: BuildInfo.name, icon: NSApp.applicationIconImage, width: width) { [weak self] on in
+            guard let self else { return }
+            snapping.setEnabled(on)
+            self.header?.update(status: status, isEnabled: snapping.isEnabled)
+            refreshIcon()
+        }
+        header.onWindow = { MenuBackdrop.install(in: $0) }
         header.update(status: status, isEnabled: snapping.isEnabled)
+        return header
+    }
+
+    /// Fills the menu, with the custom rows `rowWidth` wide.
+    private func build(_ menu: NSMenu, rowWidth: CGFloat) {
+        menu.removeAllItems()
+        let header = makeHeader(width: rowWidth)
+        self.header = header
         menu.addItem(viewItem(header))
 
         if snapping.isEnabled && !snapping.hasPermission {
@@ -72,7 +87,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
             menu.addItem(.separator())
             menu.addItem(.sectionHeader(title: L10n.text(.tilingHeader)))
             let guide = TilingGuide.make(states: tiling, wording: settingsWording)
-            TilingGuideRows.make(guide, settingsApp: settingsWording.settingsAppName) { [systemTiling] option in systemTiling.openSettings(at: option) }
+            TilingGuideRows.make(guide, settingsApp: settingsWording.settingsAppName, width: rowWidth) { [systemTiling] option in systemTiling.openSettings(at: option) }
                 .map(viewItem).forEach(menu.addItem)
             menu.addItem(item(L10n.text(.tilingOpen, settingsWording.paneName), #selector(openTilingSettings),
                               symbol: "gearshape", tint: .systemOrange))
@@ -80,7 +95,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
 
         menu.addItem(.separator())
         menu.addItem(.sectionHeader(title: L10n.text(.howItWorks)))
-        menu.addItem(viewItem(help))
+        menu.addItem(viewItem(MenuHelpView(width: rowWidth)))
 
         menu.addItem(.separator())
         menu.addItem(gapItem())

@@ -41,16 +41,16 @@ public struct TilingGuide: Equatable, Sendable {
 public enum TilingGuideRows {
     /// One view per menu item, in order. `onOpen` gets the switch the person clicked.
     /// `settingsApp`: System Settings' name as the Mac shows it, for the hint at the end.
-    public static func make(_ guide: TilingGuide, settingsApp: String,
+    public static func make(_ guide: TilingGuide, settingsApp: String, width: CGFloat = MenuMetrics.width,
                             onOpen: @escaping (MacTilingOption) -> Void) -> [NSView] {
         // The hint right under the intro, in the accent color: the rows below are links, and it should show.
-        var rows: [NSView] = [MenuTextRow(L10n.text(.tilingIntro), color: .secondaryLabelColor),
+        var rows: [NSView] = [MenuTextRow(L10n.text(.tilingIntro), color: .secondaryLabelColor, width: width),
                               MenuTextRow(L10n.text(.tilingClick, settingsApp), weight: .medium,
-                                          color: .controlAccentColor, top: 2)]
+                                          color: .controlAccentColor, top: 2, width: width)]
         for group in guide.groups {
             rows.append(MenuTextRow(L10n.text(.tilingWhere, group.path.joined(separator: " › ")), weight: .semibold,
-                                    color: .labelColor, top: 6))
-            rows += group.items.map { item in TilingSwitchRow(item) { onOpen(item.option) } }
+                                    color: .labelColor, top: 6, width: width))
+            rows += group.items.map { item in TilingSwitchRow(item, width: width) { onOpen(item.option) } }
         }
         return rows
     }
@@ -59,10 +59,11 @@ public enum TilingGuideRows {
 /// A line or two of text the width of the menu.
 @MainActor
 final class MenuTextRow: NSView {
-    init(_ text: String, size: CGFloat = 11, weight: NSFont.Weight = .regular, color: NSColor, top: CGFloat = 2) {
-        super.init(frame: NSRect(x: 0, y: 0, width: MenuMetrics.width, height: 10))
+    init(_ text: String, size: CGFloat = 11, weight: NSFont.Weight = .regular, color: NSColor, top: CGFloat = 2,
+         width: CGFloat = MenuMetrics.width) {
+        super.init(frame: NSRect(x: 0, y: 0, width: width, height: 10))
         let label = MenuText.wrapping(text, size: size, weight: weight, color: color,
-                                      width: MenuMetrics.width - 2 * MenuMetrics.inset)
+                                      width: width - 2 * MenuMetrics.inset)
         addSubview(label)
         NSLayoutConstraint.activate([
             label.leadingAnchor.constraint(equalTo: leadingAnchor, constant: MenuMetrics.inset),
@@ -82,10 +83,10 @@ final class TilingSwitchRow: NSView {
     private let onClick: () -> Void
     private var hovering = false { didSet { needsDisplay = true } }
 
-    init(_ item: TilingGuide.Item, onClick: @escaping () -> Void) {
+    init(_ item: TilingGuide.Item, width: CGFloat = MenuMetrics.width, onClick: @escaping () -> Void) {
         self.onClick = onClick
-        super.init(frame: NSRect(x: 0, y: 0, width: MenuMetrics.width, height: 10))
-        let textWidth = MenuMetrics.width - 2 * MenuMetrics.inset
+        super.init(frame: NSRect(x: 0, y: 0, width: width, height: 10))
+        let textWidth = width - 2 * MenuMetrics.inset
 
         let dot = DotView()
         dot.color = item.isOn ? .systemOrange : .systemGreen
