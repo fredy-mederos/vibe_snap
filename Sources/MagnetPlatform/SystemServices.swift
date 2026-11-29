@@ -63,3 +63,19 @@ public final class UserDefaultsPreferences: PreferencesStoring {
         set { defaults.set(newValue, forKey: Key.snappingEnabled) }
     }
 }
+
+/// macOS's edge tiling switch, read from the window manager's preferences (on unless turned off; macOS 15 and later).
+@MainActor
+public struct WindowManagerTilingSetting: SystemTilingSetting {
+    public init() {}
+
+    public var isEdgeTilingOn: Bool {
+        guard #available(macOS 15, *) else { return false }
+        let value = UserDefaults(suiteName: "com.apple.WindowManager")?.object(forKey: "EnableTilingByEdgeDrag")
+        return (value as? Bool) ?? true
+    }
+
+    public func openSettings() {
+        NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.Desktop-Settings.extension")!)
+    }
+}

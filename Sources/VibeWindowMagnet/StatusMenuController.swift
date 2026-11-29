@@ -9,13 +9,16 @@ import UpdateCheck
 final class StatusMenuController: NSObject, NSMenuDelegate {
     private let snapping: SnappingService
     private let loginItem: LoginItemControlling
+    private let systemTiling: SystemTilingSetting
     private let updater: AppUpdater
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
     private let menu = NSMenu()
 
-    init(snapping: SnappingService, loginItem: LoginItemControlling, updater: AppUpdater) {
+    init(snapping: SnappingService, loginItem: LoginItemControlling, systemTiling: SystemTilingSetting,
+         updater: AppUpdater) {
         self.snapping = snapping
         self.loginItem = loginItem
+        self.systemTiling = systemTiling
         self.updater = updater
         super.init()
         menu.delegate = self
@@ -51,6 +54,10 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         if snapping.isEnabled && !snapping.hasPermission {
             menu.addItem(item("Allow Accessibility Access…", #selector(openAccessibility)))
             menu.addItem(note("Needed to move other apps' windows"))
+        }
+        if snapping.isEnabled && systemTiling.isEdgeTilingOn {
+            menu.addItem(item("Turn Off macOS Edge Tiling…", #selector(openTilingSettings)))
+            menu.addItem(note("macOS tiles windows at the edges too, which fights with snapping"))
         }
         menu.addItem(note("Drag a window to the left, top or right edge. Move sideways to change its width."))
 
@@ -88,6 +95,10 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
 
     @objc private func openAccessibility() {
         snapping.requestPermission()
+    }
+
+    @objc private func openTilingSettings() {
+        systemTiling.openSettings()
     }
 
     @objc private func toggleLoginItem() {
