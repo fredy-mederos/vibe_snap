@@ -1,0 +1,42 @@
+import AppKit
+import MagnetApplication
+import MagnetDomain
+import MagnetPlatform
+
+/// The composition root: builds the platform adapters, hands them to the application's services and the menu.
+@MainActor
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    private var snapping: SnappingService!
+    private var menu: StatusMenuController!
+    private let updater = AppUpdater()
+    private var permissionWatch: Timer?
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        let permission = SystemAccessibilityPermission()
+        let controller = DragSnapController(windows: AccessibilityWindowLocator(), displays: Screens(),
+                                            preview: SnapPreviewOverlay())
+        snapping = SnappingService(events: GlobalPointerEvents(), controller: controller, permission: permission,
+                                   preferences: UserDefaultsPreferences())
+        menu = StatusMenuController(snapping: snapping, loginItem: MainAppLoginItem(), updater: updater)
+
+        if snapping.isEnabled && !snapping.hasPermission { snapping.requestPermission() }
+        snapping.refresh()
+        menu.refreshIcon()
+        watchPermission()
+        updater.start()
+        DebugLaunchOptions.apply()
+    }
+
+    /// macOS doesn't say when the Accessibility permission changes: look every couple of seconds, and start
+    /// snapping as soon as it's granted (or stop if it's taken away).
+    private func watchPermission() {
+        permissionWatch = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                let wasActive = self.snapping.isActive
+                self.snapping.refresh()
+                if wasActive != self.snapping.isActive { self.menu.refreshIcon() }
+            }
+        }
+    }
+}
