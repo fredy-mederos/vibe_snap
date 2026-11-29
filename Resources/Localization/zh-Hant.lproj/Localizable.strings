@@ -15,10 +15,10 @@
 "tiling.off" = "關閉";
 "tiling.open" = "打開「%@」⋯";
 "menu.howItWorks" = "使用方式";
-"help.sides" = "拖到左邊緣或右邊緣：側邊一欄";
-"help.top" = "拖到上邊緣：中間一欄";
-"help.corners" = "角落：上半部或下半部";
-"help.width" = "接著左右移動來改變寬度";
+"help.sides" = "按住視窗的標題列拖到左邊緣或右邊緣：視窗停靠在那一側";
+"help.top" = "拖到上邊緣：視窗停靠在中間";
+"help.corners" = "拖到角落：視窗佔據上半部或下半部";
+"help.width" = "放開之前，左右移動滑鼠來改變寬度";
 "help.attach" = "會貼齊已擺好的視窗";
 "menu.gap" = "視窗間距";
 "menu.gap.none" = "無";

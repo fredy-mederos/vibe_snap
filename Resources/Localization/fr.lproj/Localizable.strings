@@ -15,10 +15,10 @@
 "tiling.off" = "Désactivé";
 "tiling.open" = "Ouvrir %@…";
 "menu.howItWorks" = "Fonctionnement";
-"help.sides" = "Glissez vers le bord gauche ou droit : une colonne latérale";
-"help.top" = "Glissez vers le bord supérieur : la colonne centrale";
-"help.corners" = "Coins : la moitié haute ou basse";
-"help.width" = "Puis déplacez-vous sur le côté pour changer la largeur";
+"help.sides" = "Faites glisser une fenêtre par sa barre de titre vers le bord gauche ou droit : elle se place de ce côté";
+"help.top" = "Faites-la glisser vers le bord du haut : elle se place au centre";
+"help.corners" = "Faites-la glisser dans un coin : elle prend la moitié haute ou basse";
+"help.width" = "Avant de la lâcher, déplacez la souris sur le côté pour changer la largeur";
 "help.attach" = "Elle s’accroche aux fenêtres déjà placées";
 "menu.gap" = "Marge entre les fenêtres";
 "menu.gap.none" = "Aucune";

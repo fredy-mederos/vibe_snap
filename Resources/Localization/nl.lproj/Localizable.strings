@@ -15,10 +15,10 @@
 "tiling.off" = "Uit";
 "tiling.open" = "Open %@…";
 "menu.howItWorks" = "Zo werkt het";
-"help.sides" = "Sleep naar de linker- of rechterrand: een zijkolom";
-"help.top" = "Sleep naar de bovenrand: de middelste kolom";
-"help.corners" = "Hoeken: de bovenste of onderste helft";
-"help.width" = "Beweeg daarna opzij om de breedte te wijzigen";
+"help.sides" = "Sleep een venster aan de titelbalk naar de linker- of rechterrand: het klikt vast aan die kant";
+"help.top" = "Sleep het naar de bovenrand: het klikt vast in het midden";
+"help.corners" = "Sleep het naar een hoek: het neemt de bovenste of onderste helft in";
+"help.width" = "Beweeg de muis opzij voordat je loslaat om de breedte te wijzigen";
 "help.attach" = "Het sluit aan op vensters die er al staan";
 "menu.gap" = "Ruimte tussen vensters";
 "menu.gap.none" = "Geen";

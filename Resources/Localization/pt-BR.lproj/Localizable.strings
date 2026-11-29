@@ -15,10 +15,10 @@
 "tiling.off" = "Desativado";
 "tiling.open" = "Abrir %@…";
 "menu.howItWorks" = "Como funciona";
-"help.sides" = "Arraste até a borda esquerda ou direita: uma coluna lateral";
-"help.top" = "Arraste até a borda superior: a coluna central";
-"help.corners" = "Cantos: a metade de cima ou de baixo";
-"help.width" = "Depois mova para os lados para mudar a largura";
+"help.sides" = "Arraste uma janela pela barra de título até a borda esquerda ou direita: ela se encaixa nesse lado";
+"help.top" = "Arraste-a até a borda de cima: ela se encaixa no centro";
+"help.corners" = "Arraste-a até um canto: ela ocupa a metade de cima ou de baixo";
+"help.width" = "Antes de soltar, mova o mouse para os lados para mudar a largura";
 "help.attach" = "Ela se encaixa nas janelas já posicionadas";
 "menu.gap" = "Margem entre janelas";
 "menu.gap.none" = "Nenhuma";

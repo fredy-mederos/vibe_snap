@@ -15,10 +15,10 @@
 "tiling.off" = "オフ";
 "tiling.open" = "%@を開く…";
 "menu.howItWorks" = "使いかた";
-"help.sides" = "左右の端へドラッグ: 横の列";
-"help.top" = "上の端へドラッグ: 中央の列";
-"help.corners" = "角: 上半分または下半分";
-"help.width" = "そのまま横に動かして幅を変更";
+"help.sides" = "ウインドウのタイトルバーを左右の端へドラッグ: その側に配置されます";
+"help.top" = "上の端へドラッグ: 中央に配置されます";
+"help.corners" = "角へドラッグ: 上半分または下半分に配置されます";
+"help.width" = "放す前にマウスを横に動かすと幅が変わります";
 "help.attach" = "配置済みのウインドウにくっつきます";
 "menu.gap" = "ウインドウ間の余白";
 "menu.gap.none" = "なし";

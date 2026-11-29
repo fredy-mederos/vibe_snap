@@ -15,10 +15,10 @@
 "tiling.off" = "Mati";
 "tiling.open" = "Buka %@…";
 "menu.howItWorks" = "Cara Ia Berfungsi";
-"help.sides" = "Seret ke tepi kiri atau kanan: lajur sisi";
-"help.top" = "Seret ke tepi atas: lajur tengah";
-"help.corners" = "Sudut: separuh atas atau bawah";
-"help.width" = "Kemudian gerak ke sisi untuk menukar lebar";
+"help.sides" = "Seret tetingkap pada bar tajuknya ke tepi kiri atau kanan: ia melekat di sisi itu";
+"help.top" = "Seret ke tepi atas: ia melekat di tengah";
+"help.corners" = "Seret ke sudut: ia mengisi separuh atas atau bawah";
+"help.width" = "Sebelum melepaskan, gerakkan tetikus ke sisi untuk menukar lebar";
 "help.attach" = "Ia melekat pada tetingkap yang sudah diletakkan";
 "menu.gap" = "Jarak Antara Tetingkap";
 "menu.gap.none" = "Tiada";

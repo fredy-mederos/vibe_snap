@@ -15,10 +15,10 @@
 "tiling.off" = "Kapalı";
 "tiling.open" = "%@ Ayarlarını Aç…";
 "menu.howItWorks" = "Nasıl Çalışır";
-"help.sides" = "Sol veya sağ kenara sürükleyin: yan sütun";
-"help.top" = "Üst kenara sürükleyin: orta sütun";
-"help.corners" = "Köşeler: üst veya alt yarı";
-"help.width" = "Sonra genişliği değiştirmek için yana kaydırın";
+"help.sides" = "Bir pencereyi başlık çubuğundan sol veya sağ kenara sürükleyin: o tarafa yerleşir";
+"help.top" = "Üst kenara sürükleyin: ortaya yerleşir";
+"help.corners" = "Bir köşeye sürükleyin: üst veya alt yarıyı kaplar";
+"help.width" = "Bırakmadan önce genişliği değiştirmek için fareyi yana hareket ettirin";
 "help.attach" = "Önceden yerleştirilmiş pencerelere yapışır";
 "menu.gap" = "Pencereler Arası Boşluk";
 "menu.gap.none" = "Yok";

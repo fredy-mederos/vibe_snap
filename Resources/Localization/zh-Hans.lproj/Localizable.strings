@@ -15,10 +15,10 @@
 "tiling.off" = "关";
 "tiling.open" = "打开“%@”…";
 "menu.howItWorks" = "使用方法";
-"help.sides" = "拖到左边缘或右边缘：侧边一列";
-"help.top" = "拖到上边缘：中间一列";
-"help.corners" = "角落：上半部分或下半部分";
-"help.width" = "然后左右移动来改变宽度";
+"help.sides" = "按住窗口的标题栏拖到左边缘或右边缘：窗口停靠在那一侧";
+"help.top" = "拖到上边缘：窗口停靠在中间";
+"help.corners" = "拖到角落：窗口占据上半部分或下半部分";
+"help.width" = "松开之前，左右移动鼠标来改变宽度";
 "help.attach" = "会贴合已摆好的窗口";
 "menu.gap" = "窗口间距";
 "menu.gap.none" = "无";

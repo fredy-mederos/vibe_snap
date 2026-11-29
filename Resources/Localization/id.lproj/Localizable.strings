@@ -15,10 +15,10 @@
 "tiling.off" = "Mati";
 "tiling.open" = "Buka %@…";
 "menu.howItWorks" = "Cara Kerja";
-"help.sides" = "Seret ke tepi kiri atau kanan: kolom samping";
-"help.top" = "Seret ke tepi atas: kolom tengah";
-"help.corners" = "Sudut: separuh atas atau bawah";
-"help.width" = "Lalu geser ke samping untuk mengubah lebar";
+"help.sides" = "Seret jendela lewat bilah judulnya ke tepi kiri atau kanan: jendela menempel di sisi itu";
+"help.top" = "Seret ke tepi atas: jendela menempel di tengah";
+"help.corners" = "Seret ke sudut: jendela mengisi separuh atas atau bawah";
+"help.width" = "Sebelum melepas, geser mouse ke samping untuk mengubah lebar";
 "help.attach" = "Menempel ke jendela yang sudah ditempatkan";
 "menu.gap" = "Jarak Antarjendela";
 "menu.gap.none" = "Tidak Ada";

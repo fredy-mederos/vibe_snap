@@ -15,10 +15,10 @@
 "tiling.off" = "Off";
 "tiling.open" = "Open %@…";
 "menu.howItWorks" = "How It Works";
-"help.sides" = "Drag to the left or right edge: a side column";
-"help.top" = "Drag to the top edge: the center column";
-"help.corners" = "Corners: the top or bottom half";
-"help.width" = "Then move sideways to change the width";
+"help.sides" = "Drag a window by its title bar to the left or right edge: it snaps to that side";
+"help.top" = "Drag it to the top edge: it snaps to the center";
+"help.corners" = "Drag it to a corner: it takes the top or bottom half";
+"help.width" = "Before letting go, move the mouse sideways to change the width";
 "help.attach" = "It attaches to windows already placed";
 "menu.gap" = "Space Between Windows";
 "menu.gap.none" = "None";

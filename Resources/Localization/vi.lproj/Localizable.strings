@@ -15,10 +15,10 @@
 "tiling.off" = "Tắt";
 "tiling.open" = "Mở %@…";
 "menu.howItWorks" = "Cách hoạt động";
-"help.sides" = "Kéo tới cạnh trái hoặc phải: một cột bên";
-"help.top" = "Kéo tới cạnh trên: cột giữa";
-"help.corners" = "Góc: nửa trên hoặc nửa dưới";
-"help.width" = "Sau đó di chuyển sang ngang để đổi độ rộng";
+"help.sides" = "Kéo cửa sổ bằng thanh tiêu đề tới cạnh trái hoặc phải: cửa sổ sẽ nằm ở bên đó";
+"help.top" = "Kéo tới cạnh trên: cửa sổ sẽ nằm ở giữa";
+"help.corners" = "Kéo tới một góc: cửa sổ chiếm nửa trên hoặc nửa dưới";
+"help.width" = "Trước khi thả, di chuột sang ngang để đổi độ rộng";
 "help.attach" = "Cửa sổ sẽ dính vào các cửa sổ đã đặt sẵn";
 "menu.gap" = "Khoảng cách giữa các cửa sổ";
 "menu.gap.none" = "Không có";
