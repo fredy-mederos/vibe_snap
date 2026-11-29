@@ -296,7 +296,8 @@ enum Lab {
         let app = NSApplication.shared
         app.setActivationPolicy(.accessory)
         let controller = DragSnapController(windows: AccessibilityWindowLocator(), otherWindows: OnScreenWindows(),
-                                            displays: Screens(), preview: SnapPreviewOverlay())
+                                            displays: Screens(), preview: SnapPreviewOverlay(),
+                                            strip: StageManagerStripReader(), pointerFence: EventTapPointerFence())
         let started = Date()
         func say(_ text: String) {
             print(String(format: "%6.2f  ", Date().timeIntervalSince(started)) + text)
@@ -426,7 +427,10 @@ enum Lab {
         }
         let pushes = max(1, Int(abs(push) / 10))
         if push != 0 { for _ in 0..<pushes { post(.leftMouseDragged, to, deltaX: push / Double(pushes)) } }
-        usleep(150_000)
+        // --hold: keep the button down at the end, the pointer jiggling in place, as a person deciding would.
+        let hold = options.double("hold") ?? 0.15
+        let holdEnd = Date().addingTimeInterval(hold)
+        while Date() < holdEnd { post(.leftMouseDragged, to); usleep(40_000) }
         post(.leftMouseUp, to)
         print("dragged \(from.text) → \(to.text)\(push != 0 ? ", pushed \(Int(push))" : "")")
         return 0

@@ -104,6 +104,12 @@ hand. Lessons so far: Accessibility reports a dragged window's old position unti
 `frame` comes from the window server (`WindowServer.bounds`), which follows it live; and macOS starts moving a
 window only after the pointer has travelled a while, so there's no deadline for the window to start moving.
 
+Stage Manager: a window held over its strip (down the left side) for about a second is taken into the strip when
+it's let go. So while the left column's preview shows and Stage Manager is on, `EventTapPointerFence` (an active
+session event tap) holds the pointer just right of the strip (`StageManagerStripReader`: the widest thumbnail +
+24 pt, at least 260 pt). The width still follows the mouse: `deltaX` reports its movement either way. Synthetic
+drags (snap-lab drag) never set off Stage Manager's strip, so that part can only be checked by hand.
+
 ## Releases
 
 `skills/release-vibe-snap/SKILL.md` runs a whole release (version, signed + notarized DMG, tag, GitHub

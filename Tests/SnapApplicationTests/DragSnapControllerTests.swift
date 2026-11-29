@@ -55,6 +55,67 @@ final class FakePreview: SnapPreviewing {
 }
 
 @MainActor
+struct FakeStrip: StageManagerStrip {
+    var width: CGFloat?
+    func width(on display: Display) -> CGFloat? { width }
+}
+
+@MainActor
+final class FakeFence: PointerFencing {
+    private(set) var fences: [CGFloat?] = []
+    func fence(minX: CGFloat?) { fences.append(minX) }
+}
+
+@MainActor
+@Suite struct StageManagerFenceTests {
+    let window = FakeWindow(CGRect(x: 800, y: 300, width: 900, height: 700))
+    let fence = FakeFence()
+
+    func makeController(strip: CGFloat?) -> DragSnapController {
+        DragSnapController(windows: FakeLocator(found: window), otherWindows: FakeWindowList(), displays: FakeDisplays(),
+                           preview: FakePreview(), strip: FakeStrip(width: strip), pointerFence: fence)
+    }
+
+    func press(_ controller: DragSnapController, thenTo point: CGPoint) {
+        controller.handle(.down(CGPoint(x: 1200, y: 990)))
+        window.current = window.current?.offsetBy(dx: point.x - 1200, dy: point.y - 990)
+        controller.handle(.dragged(point, deltaX: point.x - 1200))
+    }
+
+    @Test func theLeftColumnKeepsThePointerOutOfTheStrip() {
+        let controller = makeController(strip: 250)
+        press(controller, thenTo: CGPoint(x: 0, y: 700))
+        #expect(fence.fences == [250])
+        // Held at the fence, the mouse still widens the column.
+        controller.handle(.dragged(CGPoint(x: 250, y: 700), deltaX: 140))
+        #expect(controller.target?.width.description == "1/2")
+        controller.handle(.up(CGPoint(x: 250, y: 700)))
+        #expect(fence.fences == [250, nil])
+        #expect(window.applied.last?.minX == 0)
+    }
+
+    @Test func otherColumnsAndNoStageManagerLeaveThePointerAlone() {
+        press(makeController(strip: 250), thenTo: CGPoint(x: 1720, y: 1440))
+        #expect(fence.fences.allSatisfy { $0 == nil })
+        let fence2 = FakeFence()
+        let controller = DragSnapController(windows: FakeLocator(found: window), otherWindows: FakeWindowList(),
+                                            displays: FakeDisplays(), preview: FakePreview(),
+                                            strip: FakeStrip(width: nil), pointerFence: fence2)
+        controller.handle(.down(CGPoint(x: 1200, y: 990)))
+        window.current = window.current?.offsetBy(dx: -1200, dy: 0)
+        controller.handle(.dragged(CGPoint(x: 0, y: 700), deltaX: -1200))
+        #expect(fence2.fences.allSatisfy { $0 == nil })
+    }
+
+    @Test func leavingTheLeftColumnLiftsTheFence() {
+        let controller = makeController(strip: 250)
+        press(controller, thenTo: CGPoint(x: 0, y: 700))
+        controller.handle(.cancel)
+        #expect(fence.fences == [250, nil])
+    }
+}
+
+@MainActor
 @Suite struct DragSnapControllerTests {
     let window = FakeWindow(CGRect(x: 800, y: 300, width: 900, height: 700))
     let preview = FakePreview()

@@ -42,7 +42,7 @@ snap-lab: tools for developing Vibe Snap
       The window Accessibility finds at a point, as the app sees it at a press.
   snap-lab test-window [--frame X,Y,W,H] [--seconds N]
       Opens a plain window to drag, and prints its frame whenever it moves or resizes.
-  snap-lab drag --from X,Y --to X,Y [--push DX] [--steps N]
+  snap-lab drag --from X,Y --to X,Y [--push DX] [--steps N] [--hold SECONDS]
       Drags with synthetic mouse events (press, move, push sideways at the end, release), as a person would.
 
   Every command takes --lang LANGUAGE (es, de, ja, pt-BR…): the app's words and System Settings' labels in that

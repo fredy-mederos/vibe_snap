@@ -93,7 +93,6 @@ public struct MacTilingSettings: SystemTilingSetting {
         case .edgeTiling: "dragToScreenEdge"
         case .menuBarFill: "dragToTopScreenEdge"
         case .missionControlTopDrag: "enterMissionControlByTopWindowDrag"
-        case .stageManager: "StageManager"
         }
     }
 
@@ -102,10 +101,8 @@ public struct MacTilingSettings: SystemTilingSetting {
         case .edgeTiling: ("com.apple.WindowManager", "EnableTilingByEdgeDrag")
         case .menuBarFill: ("com.apple.WindowManager", "EnableTopTilingByEdgeDrag")
         case .missionControlTopDrag: ("com.apple.dock", "enterMissionControlByTopWindowDrag")
-        case .stageManager: ("com.apple.WindowManager", "GloballyEnabled")
         }
         let value = CFPreferencesCopyAppValue(key as CFString, domain as CFString)
-        // Stage Manager is off until turned on; the others are on until turned off.
-        return (value as? Bool) ?? (option != .stageManager)
+        return (value as? Bool) ?? true
     }
 }

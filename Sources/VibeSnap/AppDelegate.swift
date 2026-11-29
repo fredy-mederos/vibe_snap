@@ -16,7 +16,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let permission = SystemAccessibilityPermission()
         let controller = DragSnapController(windows: AccessibilityWindowLocator(), otherWindows: OnScreenWindows(),
                                             displays: Screens(),
-                                            preview: SnapPreviewOverlay())
+                                            preview: SnapPreviewOverlay(), strip: StageManagerStripReader(),
+                                            pointerFence: EventTapPointerFence())
         // Every press and decision, for diagnosing a drag that doesn't snap:
         // log stream --level debug --predicate 'subsystem == "com.fredymederos.VibeSnap"'
         let log = Logger(subsystem: "com.fredymederos.VibeSnap", category: "drag")

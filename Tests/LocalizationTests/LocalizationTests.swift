@@ -90,8 +90,6 @@ private func placeholders(_ text: String) -> [String] {
         guard spanish.name(of: .edgeTiling) != "Drag windows to left or right edge of screen to tile" else { return }
         #expect(spanish.paneName == "Escritorio y Dock")
         #expect(spanish.name(of: .windows) == "Ventanas")
-        #expect(spanish.name(of: .stageManager) == "Organizador visual")
-        #expect(spanish.name(of: .desktopAndStageManager) == "Escritorio y Organizador visual")
         #expect(spanish.name(of: .menuBarFill) == "Arrastrar ventanas a la barra de menús para llenar la pantalla")
         #expect(spanish.name(of: .missionControlTopDrag).contains("Mission Control"))
         #expect(spanish.settingsAppName == "Configuración del Sistema")
@@ -108,6 +106,6 @@ private func placeholders(_ text: String) -> [String] {
         let anchors = MacTilingOption.allCases.map(MacTilingSettings.anchor)
         #expect(Set(anchors).count == MacTilingOption.allCases.count)
         #expect(Set(anchors).isSubset(of: ["dragToScreenEdge", "dragToTopScreenEdge",
-                                           "enterMissionControlByTopWindowDrag", "StageManager"]))
+                                           "enterMissionControlByTopWindowDrag"]))
     }
 }

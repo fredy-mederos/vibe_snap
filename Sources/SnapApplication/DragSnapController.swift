@@ -14,6 +14,9 @@ public final class DragSnapController {
     private let displays: DisplayProviding
     private let otherWindows: WindowListing
     private let preview: SnapPreviewing
+    private let strip: StageManagerStrip?
+    private let pointerFence: PointerFencing?
+    private var fencedAt: CGFloat?
     private var session: SnapSession
     /// Says what the controller decides and why (the app logs it; snap-lab live prints it).
     public var trace: ((String) -> Void)?
@@ -29,12 +32,18 @@ public final class DragSnapController {
     private var phase: Phase = .idle
     private var shown: SnapTarget?
 
+    /// `strip` and `pointerFence` keep a window snapping to the left column out of Stage Manager's strip: while
+    /// that preview shows, the pointer is held just right of the strip (the width still follows the mouse, which
+    /// reports its movement either way). Without them, nothing is held.
     public init(windows: WindowLocating, otherWindows: WindowListing, displays: DisplayProviding,
-                preview: SnapPreviewing, rules: SnapRules = SnapRules()) {
+                preview: SnapPreviewing, strip: StageManagerStrip? = nil, pointerFence: PointerFencing? = nil,
+                rules: SnapRules = SnapRules()) {
         self.windows = windows
         self.otherWindows = otherWindows
         self.displays = displays
         self.preview = preview
+        self.strip = strip
+        self.pointerFence = pointerFence
         self.session = SnapSession(rules: rules)
     }
 
@@ -104,6 +113,7 @@ public final class DragSnapController {
         let target = session.pointerMoved(to: point, deltaX: deltaX, displays: displays.displays) {
             otherWindows.frames(excluding: window)
         }
+        fenceStageManagerStrip(for: target)
         guard target != shown else { return }
         shown = target
         trace?(target.map { "preview \($0.zone) \($0.width) at \(Self.text($0.frame)), pointer \(Self.text(point))" }
@@ -120,8 +130,26 @@ public final class DragSnapController {
         }
         if shown != nil { preview.hide() }
         shown = nil
+        setFence(nil)
         session.reset()
         phase = .idle
+    }
+
+    /// Holds the pointer right of Stage Manager's strip while the left column's preview shows on that display. The
+    /// strip is measured once, when the preview appears: its thumbnails move about while a window is dragged.
+    private func fenceStageManagerStrip(for target: SnapTarget?) {
+        guard let target, target.zone.column == .left, displays.displays.indices.contains(target.displayIndex),
+              let strip else { return setFence(nil) }
+        if fencedAt != nil, shown?.zone.column == .left, shown?.displayIndex == target.displayIndex { return }
+        let display = displays.displays[target.displayIndex]
+        setFence(strip.width(on: display).map { display.frame.minX + $0 })
+    }
+
+    private func setFence(_ minX: CGFloat?) {
+        guard minX != fencedAt else { return }
+        fencedAt = minX
+        pointerFence?.fence(minX: minX)
+        if let minX { trace?("Stage Manager is on: the pointer stays right of its strip, at x \(Int(minX))") }
     }
 
     private static func text(_ point: CGPoint) -> String { "\(Int(point.x)),\(Int(point.y))" }

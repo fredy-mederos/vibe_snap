@@ -29,7 +29,6 @@ public final class SystemSettingsTexts: SystemSettingsWording {
 
     public func name(of section: MacSettingsSection) -> String {
         let english = switch section {
-        case .desktopAndStageManager: "Desktop & Stage Manager"
         case .windows: "Windows"
         case .missionControl: "Mission Control"
         }
@@ -41,7 +40,6 @@ public final class SystemSettingsTexts: SystemSettingsWording {
         case .edgeTiling: "Drag windows to left or right edge of screen to tile"
         case .menuBarFill: "Drag windows to menu bar to fill screen"
         case .missionControlTopDrag: "Drag windows to top of screen to enter Mission Control"
-        case .stageManager: "Stage Manager"
         }
         return labels[english] ?? english
     }

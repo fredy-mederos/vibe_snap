@@ -31,6 +31,21 @@ public protocol SnapPreviewing {
     func hide()
 }
 
+/// Stage Manager's strip of recent windows down a display's left side. Held over it for about a second, a dragged
+/// window is taken into the strip when it's let go, whatever an app does afterwards.
+@MainActor
+public protocol StageManagerStrip {
+    /// How far the strip reaches into a display from its left side, in points; nil while Stage Manager is off.
+    func width(on display: Display) -> CGFloat?
+}
+
+/// Keeps the pointer, as the rest of the system sees it, from going left of a line while a drag goes on.
+@MainActor
+public protocol PointerFencing {
+    /// `minX`: the leftmost x (global) the pointer may take; nil lets it go anywhere again.
+    func fence(minX: CGFloat?)
+}
+
 /// What the pointer does, system-wide, with the primary button.
 public enum PointerEvent: Equatable, Sendable {
     case down(CGPoint)
