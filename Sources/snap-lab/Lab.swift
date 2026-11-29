@@ -295,7 +295,7 @@ enum Lab {
         }
         let app = NSApplication.shared
         app.setActivationPolicy(.accessory)
-        let controller = DragSnapController(windows: AccessibilityWindowLocator(), otherWindows: OnScreenWindows(),
+        let controller = DragSnapController(windows: WindowServerLocator(), otherWindows: OnScreenWindows(),
                                             displays: Screens(), preview: SnapPreviewOverlay(),
                                             strip: StageManagerStripReader(), pointerFence: EventTapPointerFence())
         let started = Date()
@@ -349,7 +349,7 @@ enum Lab {
             print("This process isn't allowed to use Accessibility (snap-lab trust).")
             return 1
         }
-        guard let window = AccessibilityWindowLocator().accessibilityWindow(at: point) else {
+        guard let window = WindowServerLocator().serverWindow(at: point) else {
             print("No movable window at \(point.text)")
             return 1
         }

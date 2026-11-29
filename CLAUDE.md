@@ -22,7 +22,9 @@ Dependencies only point inwards: App → Platform → UI → Application → Dom
   `TilingGuideView` listing each clashing macOS switch, `MenuBackdrop`: a nearly opaque layer over the menu's glass so
   it reads on any wallpaper) and `L10n`, the app's words. AppKit drawing, no system
   access, so snap-lab can draw them into PNGs.
-- `SnapPlatform`: adapters for the ports: Accessibility windows, the window server's on-screen window list,
+- `SnapPlatform`: adapters for the ports: windows found and followed through the window server and moved through
+  Accessibility (`ServerWindow`; never hit-test or look inside other apps' windows: Chrome and Electron apps build a
+  costly accessibility tree for whoever does, and stall, window drags included), the window server's on-screen list,
   NSEvent global monitors, NSScreen, the preview panel, the Accessibility permission, the login item, UserDefaults,
   `MacTilingSettings` (reads `com.apple.WindowManager` / `com.apple.dock`) and `SystemSettingsTexts` (System
   Settings' own labels, read from its `.loctable` string tables in the person's macOS language).

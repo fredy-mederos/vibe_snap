@@ -3,44 +3,40 @@ import ApplicationServices
 import SnapApplication
 import SnapDomain
 
-/// Another app's window, reached through Accessibility.
+/// Another app's window: found and followed through the window server, moved through Accessibility.
+///
+/// Nothing asks the app anything until the window has to move. Then Accessibility is asked only for the app's list
+/// of windows, never for what's inside them: Chrome and Electron apps (Claude, Slack, VS Code…) build a costly
+/// accessibility tree for any app that looks inside their windows, and stall for seconds, window drags included.
 @MainActor
-public final class AccessibilityWindow: MovableWindow {
-    public let element: AXUIElement
+public final class ServerWindow: MovableWindow {
+    public let windowID: CGWindowID
     public let pid: pid_t
-    /// Its window-server number, to follow it while it's dragged; nil when the private call fails.
-    public let windowID: CGWindowID?
+    /// Where it was when it was found, to tell it apart from the app's other windows if the window number can't be
+    /// read from Accessibility.
+    private let initial: CGRect
+    private var resolved: AXUIElement??
 
-    public init(element: AXUIElement, pid: pid_t) {
-        self.element = element
+    init(windowID: CGWindowID, pid: pid_t, frame: CGRect) {
+        self.windowID = windowID
         self.pid = pid
-        windowID = WindowServer.windowID(of: element)
+        initial = frame
     }
 
-    public var title: String? { element.string(kAXTitleAttribute) }
-
-    /// The window server's frame, which follows a drag as it happens; Accessibility's (which only updates when
-    /// the drag ends) when the window server doesn't know the window.
+    /// The window server's frame, which follows a drag as it happens; nil once the window is gone.
     public var frame: CGRect? {
-        if let windowID, let bounds = WindowServer.bounds(of: windowID) {
-            return Screens.coordinates.flipped(bounds)
-        }
-        return accessibilityFrame
+        WindowServer.bounds(of: windowID).map(Screens.coordinates.flipped)
     }
 
-    /// Where Accessibility says the window is.
-    public var accessibilityFrame: CGRect? {
-        guard let position = element.point(kAXPositionAttribute), let size = element.size(kAXSizeAttribute) else {
-            return nil
-        }
-        return Screens.coordinates.flipped(CGRect(origin: position, size: size))
-    }
+    /// Its title, from Accessibility (asks the app).
+    public var title: String? { element?.string(kAXTitleAttribute) }
 
     public func setFrame(_ frame: CGRect) {
+        guard let element, element.isSettable(kAXPositionAttribute) else { return }
         let target = Screens.coordinates.flipped(frame)
         // Apps with "enhanced user interface" on (turned on by assistive apps) animate every change, which makes a
         // size-then-position move land in the wrong place. Turn it off while moving, as other window managers do.
-        let app = AXUIElementCreateApplication(pid)
+        let app = Self.application(pid)
         let enhanced = app.bool("AXEnhancedUserInterface") ?? false
         if enhanced { app.set("AXEnhancedUserInterface", kCFBooleanFalse) }
         defer { if enhanced { app.set("AXEnhancedUserInterface", kCFBooleanTrue) } }
@@ -51,44 +47,65 @@ public final class AccessibilityWindow: MovableWindow {
         element.set(kAXPositionAttribute, target.origin.axValue)
         element.set(kAXSizeAttribute, target.size.axValue)
     }
+
+    /// The window's Accessibility element, looked up the first time it's needed.
+    private var element: AXUIElement? {
+        if let resolved { return resolved }
+        let found = Self.accessibilityWindow(id: windowID, among: Self.application(pid).elements(kAXWindowsAttribute),
+                                             near: [initial, frame].compactMap { $0 })
+        resolved = .some(found)
+        return found
+    }
+
+    /// The app's window with this window number; when the number can't be read, the one of the same size nearest
+    /// to where the window is or was (Accessibility's position lags behind a drag).
+    static func accessibilityWindow(id: CGWindowID, among windows: [AXUIElement], near frames: [CGRect]) -> AXUIElement? {
+        if let match = windows.first(where: { WindowServer.windowID(of: $0) == id }) { return match }
+        let candidates = windows.compactMap { window -> (AXUIElement, CGFloat)? in
+            guard let position = window.point(kAXPositionAttribute), let size = window.size(kAXSizeAttribute) else {
+                return nil
+            }
+            let frame = Screens.coordinates.flipped(CGRect(origin: position, size: size))
+            guard let reference = frames.first, abs(frame.width - reference.width) <= 2,
+                  abs(frame.height - reference.height) <= 2 else { return nil }
+            let distance = frames.map { hypot($0.minX - frame.minX, $0.minY - frame.minY) }.min() ?? .infinity
+            return (window, distance)
+        }
+        return candidates.min { $0.1 < $1.1 }?.0
+    }
+
+    private static func application(_ pid: pid_t) -> AXUIElement {
+        let app = AXUIElementCreateApplication(pid)
+        // A busy app shouldn't freeze Vibe Snap (or the pointer, while the Stage Manager fence is up).
+        AXUIElementSetMessagingTimeout(app, 0.3)
+        return app
+    }
 }
 
-/// Finds the window under a point with Accessibility's hit test.
+/// Finds the window under a point from the window server's list, front to back: the first normal window (layer 0)
+/// of another app that covers the point. Reading that list asks no app anything, so a click costs nothing.
 @MainActor
-public struct AccessibilityWindowLocator: WindowLocating {
-    private let systemWide: AXUIElement
-
-    public init() {
-        systemWide = AXUIElementCreateSystemWide()
-        // A busy app shouldn't freeze the drag: give up on it quickly.
-        AXUIElementSetMessagingTimeout(systemWide, 0.3)
-    }
+public struct WindowServerLocator: WindowLocating {
+    public init() {}
 
     public func window(at point: CGPoint) -> MovableWindow? {
-        accessibilityWindow(at: point)
+        serverWindow(at: point)
     }
 
-    public func accessibilityWindow(at point: CGPoint) -> AccessibilityWindow? {
-        let position = Screens.coordinates.flipped(point)
-        var hit: AXUIElement?
-        guard AXUIElementCopyElementAtPosition(systemWide, Float(position.x), Float(position.y), &hit) == .success,
-              let hit, let window = Self.window(containing: hit) else { return nil }
-        var pid: pid_t = 0
-        guard AXUIElementGetPid(window, &pid) == .success, pid != getpid() else { return nil }
-        AXUIElementSetMessagingTimeout(window, 0.3)
-        guard window.isSettable(kAXPositionAttribute) else { return nil }
-        return AccessibilityWindow(element: window, pid: pid)
-    }
-
-    /// The window an element belongs to: itself, its window attribute, or the nearest window among its parents.
-    static func window(containing element: AXUIElement) -> AXUIElement? {
-        if element.string(kAXRoleAttribute) == kAXWindowRole as String { return element }
-        if let window = element.element(kAXWindowAttribute) { return window }
-        var current = element
-        for _ in 0..<32 {
-            guard let parent = current.element(kAXParentAttribute) else { return nil }
-            if parent.string(kAXRoleAttribute) == kAXWindowRole as String { return parent }
-            current = parent
+    public func serverWindow(at point: CGPoint) -> ServerWindow? {
+        let coordinates = Screens.coordinates
+        let quartzPoint = coordinates.flipped(point)
+        let ownPID = getpid()
+        let options: CGWindowListOption = [.optionOnScreenOnly, .excludeDesktopElements]
+        guard let list = CGWindowListCopyWindowInfo(options, kCGNullWindowID) as? [[String: Any]] else { return nil }
+        for info in list {
+            guard (info[kCGWindowLayer as String] as? Int) == 0,
+                  (info[kCGWindowAlpha as String] as? Double ?? 1) > 0,
+                  let pid = info[kCGWindowOwnerPID as String] as? pid_t, pid != ownPID,
+                  let number = info[kCGWindowNumber as String] as? CGWindowID,
+                  let bounds = info[kCGWindowBounds as String] as? NSDictionary,
+                  let quartz = CGRect(dictionaryRepresentation: bounds), quartz.contains(quartzPoint) else { continue }
+            return ServerWindow(windowID: number, pid: pid, frame: coordinates.flipped(quartz))
         }
         return nil
     }
@@ -104,6 +121,13 @@ extension AXUIElement {
     func string(_ attribute: String) -> String? { value(attribute) as? String }
 
     func bool(_ attribute: String) -> Bool? { (value(attribute) as? NSNumber)?.boolValue }
+
+    func elements(_ attribute: String) -> [AXUIElement] {
+        guard let value = value(attribute), CFGetTypeID(value) == CFArrayGetTypeID() else { return [] }
+        return (value as! [AnyObject]).compactMap { item in
+            CFGetTypeID(item) == AXUIElementGetTypeID() ? (item as! AXUIElement) : nil
+        }
+    }
 
     func element(_ attribute: String) -> AXUIElement? {
         guard let value = value(attribute), CFGetTypeID(value) == AXUIElementGetTypeID() else { return nil }

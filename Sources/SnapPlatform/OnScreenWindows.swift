@@ -9,8 +9,8 @@ public struct OnScreenWindows: WindowListing {
     public init() {}
 
     public func frames(excluding window: MovableWindow) -> [CGRect] {
-        // Without the window's number (the private call failed), it's matched by its frame instead.
-        frames(excludingID: (window as? AccessibilityWindow)?.windowID, frame: window.frame)
+        // A window from elsewhere (not the window server's) is matched by its frame instead.
+        frames(excludingID: (window as? ServerWindow)?.windowID, frame: window.frame)
     }
 
     /// Every normal window on screen (snap-lab shows them).

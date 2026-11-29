@@ -9,11 +9,14 @@ import SnapDomain
 final class FakeWindow: MovableWindow {
     var current: CGRect?
     private(set) var applied: [CGRect] = []
+    /// Runs as the window is moved, before it records the move.
+    var onMove: (() -> Void)?
 
     init(_ frame: CGRect) { current = frame }
 
     var frame: CGRect? { current }
     func setFrame(_ frame: CGRect) {
+        onMove?()
         applied.append(frame)
         current = frame
     }
@@ -92,6 +95,17 @@ final class FakeFence: PointerFencing {
         controller.handle(.up(CGPoint(x: 250, y: 700)))
         #expect(fence.fences == [250, nil])
         #expect(window.applied.last?.minX == 0)
+    }
+
+    @Test func theFenceIsDownBeforeTheWindowMoves() {
+        // Moving the window waits on its app; the pointer mustn't be held (by an active event tap) meanwhile.
+        let controller = makeController(strip: 250)
+        press(controller, thenTo: CGPoint(x: 0, y: 700))
+        var fenceWhileMoving: CGFloat?? = .none
+        window.onMove = { [fence] in fenceWhileMoving = .some(fence.fences.last ?? nil) }
+        controller.handle(.up(CGPoint(x: 250, y: 700)))
+        #expect(fenceWhileMoving == .some(nil))
+        #expect(window.applied.count == 1)
     }
 
     @Test func otherColumnsAndNoStageManagerLeaveThePointerAlone() {

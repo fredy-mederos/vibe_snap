@@ -16,8 +16,10 @@ enum WindowServer {
 
     /// The window's frame in Quartz coordinates (top-left origin), right now.
     static func bounds(of id: CGWindowID) -> CGRect? {
-        let ids = [UnsafeRawPointer(bitPattern: UInt(id))] as CFArray
-        guard let list = CGWindowListCreateDescriptionFromArray(ids) as? [[String: Any]],
+        // The array holds raw window numbers, not objects: a Swift array bridged to CFArray would box them.
+        var values: [UnsafeRawPointer?] = [UnsafeRawPointer(bitPattern: UInt(id))]
+        guard let ids = CFArrayCreate(nil, &values, 1, nil),
+              let list = CGWindowListCreateDescriptionFromArray(ids) as? [[String: Any]],
               let bounds = list.first?[kCGWindowBounds as String] as? NSDictionary else { return nil }
         return CGRect(dictionaryRepresentation: bounds)
     }

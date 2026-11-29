@@ -14,7 +14,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let permission = SystemAccessibilityPermission()
-        let controller = DragSnapController(windows: AccessibilityWindowLocator(), otherWindows: OnScreenWindows(),
+        let controller = DragSnapController(windows: WindowServerLocator(), otherWindows: OnScreenWindows(),
                                             displays: Screens(),
                                             preview: SnapPreviewOverlay(), strip: StageManagerStripReader(),
                                             pointerFence: EventTapPointerFence())

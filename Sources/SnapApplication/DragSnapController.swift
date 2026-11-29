@@ -122,6 +122,8 @@ public final class DragSnapController {
     }
 
     private func finish(applying: Bool) {
+        // Drop the fence first: moving the window waits on its app, and the pointer shouldn't wait with it.
+        setFence(nil)
         if applying, case .snapping(let window) = phase, let target = session.target {
             window.setFrame(target.frame)
             trace?("release: moved the window to \(Self.text(target.frame)), it's now \(window.frame.map(Self.text) ?? "?")")
@@ -130,7 +132,6 @@ public final class DragSnapController {
         }
         if shown != nil { preview.hide() }
         shown = nil
-        setFence(nil)
         session.reset()
         phase = .idle
     }
