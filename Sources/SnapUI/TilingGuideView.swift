@@ -43,13 +43,15 @@ public enum TilingGuideRows {
     /// `settingsApp`: System Settings' name as the Mac shows it, for the hint at the end.
     public static func make(_ guide: TilingGuide, settingsApp: String,
                             onOpen: @escaping (MacTilingOption) -> Void) -> [NSView] {
-        var rows: [NSView] = [MenuTextRow(L10n.text(.tilingIntro), color: .secondaryLabelColor)]
+        // The hint right under the intro, in the accent color: the rows below are links, and it should show.
+        var rows: [NSView] = [MenuTextRow(L10n.text(.tilingIntro), color: .secondaryLabelColor),
+                              MenuTextRow(L10n.text(.tilingClick, settingsApp), weight: .medium,
+                                          color: .controlAccentColor, top: 2)]
         for group in guide.groups {
             rows.append(MenuTextRow(L10n.text(.tilingWhere, group.path.joined(separator: " › ")), weight: .semibold,
                                     color: .labelColor, top: 6))
             rows += group.items.map { item in TilingSwitchRow(item) { onOpen(item.option) } }
         }
-        rows.append(MenuTextRow(L10n.text(.tilingClick, settingsApp), size: 10, color: .tertiaryLabelColor, top: 4))
         return rows
     }
 }
@@ -93,7 +95,7 @@ final class TilingSwitchRow: NSView {
         let arrow = NSImageView(image: NSImage(systemSymbolName: "arrow.up.forward.app", accessibilityDescription: nil)
             ?? NSImage())
         arrow.symbolConfiguration = .init(pointSize: 11, weight: .regular)
-        arrow.contentTintColor = .tertiaryLabelColor
+        arrow.contentTintColor = .controlAccentColor
         let locale = Locale(identifier: L10n.language)
         let quoted = (locale.quotationBeginDelimiter ?? "“") + item.name + (locale.quotationEndDelimiter ?? "”")
         let trailing = state.fittingSize.width + 6 + 14
