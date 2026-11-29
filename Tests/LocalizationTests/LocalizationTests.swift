@@ -29,7 +29,8 @@ private func placeholders(_ text: String) -> [String] {
     }.sorted()
 }
 
-@Suite struct LocalizationTests {
+/// Serialized: some tests switch L10n to another language, which every test shares.
+@Suite(.serialized) struct LocalizationTests {
     @Test func everyLanguageIsThere() throws {
         let found = try FileManager.default.contentsOfDirectory(atPath: folder.path)
             .filter { $0.hasSuffix(".lproj") }.map { String($0.dropLast(6)) }
