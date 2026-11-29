@@ -3,6 +3,7 @@ import ApplicationServices
 import MagnetApplication
 import MagnetDomain
 import MagnetPlatform
+import MagnetUI
 
 @MainActor
 enum Lab {
@@ -205,6 +206,29 @@ enum Lab {
         }
         let span = options.rest.dropFirst().first.flatMap { Int($0) } ?? SnapRules().startSpan
         return (zone, span)
+    }
+
+    static func menu(_ options: Options) -> Int32 {
+        let icon = NSImage(contentsOfFile: "Resources/AppIcon-1024.png")
+        let status: SnappingStatus = switch options.string("status") {
+        case "off": .off
+        case "permission": .needsPermission
+        default: .on
+        }
+        let header = MenuHeaderView(title: "Vibe Window Magnet", icon: icon) { _ in }
+        header.update(status: status, isEnabled: status != .off)
+        let appearance = NSAppearance(named: options.flag("dark") ? .darkAqua : .aqua)
+        guard let data = MenuSnapshot.png(of: [header, MenuHelpView()], appearance: appearance) else {
+            print("Couldn't draw the menu rows")
+            return 1
+        }
+        let path = options.string("out") ?? "menu.png"
+        do { try data.write(to: URL(fileURLWithPath: path)) } catch {
+            print("Couldn't write \(path): \(error.localizedDescription)")
+            return 1
+        }
+        print("Menu header and help → \(path)")
+        return 0
     }
 
     // MARK: Accessibility

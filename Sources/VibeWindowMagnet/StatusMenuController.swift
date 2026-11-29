@@ -1,6 +1,7 @@
 import AppKit
 import MagnetApplication
 import MagnetPlatform
+import MagnetUI
 import UpdateCheck
 
 /// The menu bar icon and its menu: the snapping switch, the Accessibility permission when it's missing, Open at
@@ -13,6 +14,13 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
     private let updater: AppUpdater
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
     private let menu = NSMenu()
+    private lazy var header: MenuHeaderView = MenuHeaderView(title: BuildInfo.name, icon: NSApp.applicationIconImage) { [weak self] on in
+        guard let self else { return }
+        snapping.setEnabled(on)
+        header.update(status: status, isEnabled: snapping.isEnabled)
+        refreshIcon()
+    }
+    private let help = MenuHelpView()
 
     init(snapping: SnappingService, loginItem: LoginItemControlling, systemTiling: SystemTilingSetting,
          updater: AppUpdater) {
@@ -48,50 +56,63 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         refreshIcon()
         menu.removeAllItems()
 
-        let toggle = item("Snap Windows While Dragging", #selector(toggleSnapping))
-        toggle.state = snapping.isEnabled ? .on : .off
-        menu.addItem(toggle)
+        header.update(status: status, isEnabled: snapping.isEnabled)
+        menu.addItem(viewItem(header))
+
+        var warnings: [NSMenuItem] = []
         if snapping.isEnabled && !snapping.hasPermission {
-            menu.addItem(item("Allow Accessibility Access…", #selector(openAccessibility)))
-            menu.addItem(note("Needed to move other apps' windows"))
+            warnings.append(item("Allow Accessibility Access…", #selector(openAccessibility), symbol: "lock.shield",
+                                 subtitle: "Needed to move other apps' windows", tint: .systemOrange))
         }
         if snapping.isEnabled && systemTiling.isEdgeTilingOn {
-            menu.addItem(item("Turn Off macOS Edge Tiling…", #selector(openTilingSettings)))
-            menu.addItem(note("macOS tiles windows at the edges too, which fights with snapping"))
+            warnings.append(item("Turn Off macOS Edge Tiling…", #selector(openTilingSettings),
+                                 symbol: "exclamationmark.triangle", subtitle: "macOS tiles at the edges too, and they clash",
+                                 tint: .systemOrange))
         }
-        menu.addItem(note("Drag a window to the left, top or right edge. Move sideways to change its width."))
+        if !warnings.isEmpty {
+            menu.addItem(.separator())
+            warnings.forEach(menu.addItem)
+        }
 
         menu.addItem(.separator())
-        let login = item("Open at Login", #selector(toggleLoginItem))
+        menu.addItem(.sectionHeader(title: "How It Works"))
+        menu.addItem(viewItem(help))
+
+        menu.addItem(.separator())
+        let login = item("Open at Login", #selector(toggleLoginItem), symbol: "power")
         login.state = loginItem.isEnabled ? .on : .off
         login.isEnabled = loginItem.isAvailable
         menu.addItem(login)
         menu.addItem(updatesItem())
 
         menu.addItem(.separator())
-        let version = item("Version \(BuildInfo.version) (\(BuildInfo.buildDescription))", #selector(copyVersion))
+        let version = item("Version \(BuildInfo.version)", #selector(copyVersion), symbol: "info.circle",
+                           subtitle: "Build \(BuildInfo.buildDescription) · click to copy")
         version.toolTip = "Copy “\(BuildInfo.summary)”"
         menu.addItem(version)
-        let quit = item("Quit \(BuildInfo.name)", #selector(NSApplication.terminate(_:)), key: "q")
+        let quit = item("Quit \(BuildInfo.name)", #selector(NSApplication.terminate(_:)), key: "q",
+                        symbol: "rectangle.portrait.and.arrow.right")
         quit.target = NSApp
         menu.addItem(quit)
     }
 
+    private var status: SnappingStatus {
+        if !snapping.isEnabled { return .off }
+        return snapping.hasPermission ? .on : .needsPermission
+    }
+
     private func updatesItem() -> NSMenuItem {
         if let release = updater.available {
-            return item("Update Available: \(release.version)…", #selector(downloadUpdate))
+            return item("Update Available: \(release.version)…", #selector(downloadUpdate), symbol: "arrow.down.circle.fill",
+                        subtitle: "You have \(BuildInfo.version)", tint: .systemGreen)
         }
-        let checking = item(updater.isChecking ? "Checking for Updates…" : "Check for Updates…", #selector(checkForUpdates))
+        let checking = item(updater.isChecking ? "Checking for Updates…" : "Check for Updates…", #selector(checkForUpdates),
+                            symbol: "arrow.triangle.2.circlepath")
         checking.isEnabled = !updater.isChecking
         return checking
     }
 
     // MARK: Actions
-
-    @objc private func toggleSnapping() {
-        snapping.setEnabled(!snapping.isEnabled)
-        refreshIcon()
-    }
 
     @objc private func openAccessibility() {
         snapping.requestPermission()
@@ -157,15 +178,24 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         alert.runModal()
     }
 
-    private func item(_ title: String, _ action: Selector, key: String = "") -> NSMenuItem {
+    private func item(_ title: String, _ action: Selector, key: String = "", symbol: String? = nil,
+                      subtitle: String? = nil, tint: NSColor? = nil) -> NSMenuItem {
         let item = NSMenuItem(title: title, action: action, keyEquivalent: key)
         item.target = self
+        if let symbol, let image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil) {
+            if let tint {
+                item.image = image.withSymbolConfiguration(.init(paletteColors: [tint]))
+            } else {
+                item.image = image
+            }
+        }
+        if let subtitle, #available(macOS 14.4, *) { item.subtitle = subtitle }
         return item
     }
 
-    private func note(_ text: String) -> NSMenuItem {
-        let item = NSMenuItem(title: text, action: nil, keyEquivalent: "")
-        item.isEnabled = false
+    private func viewItem(_ view: NSView) -> NSMenuItem {
+        let item = NSMenuItem()
+        item.view = view
         return item
     }
 }

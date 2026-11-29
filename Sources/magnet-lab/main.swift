@@ -26,6 +26,8 @@ magnet-lab: tools for developing Vibe Window Magnet
       into a PNG, without showing anything on screen.
   magnet-lab show ZONE [SPAN] [--seconds N]
       Shows the real preview panel on the main display for a few seconds.
+  magnet-lab menu [--status on|off|permission] [--dark] [--out FILE.png]
+      Draws the menu's custom rows (the header with the switch, How It Works) into a PNG. Run from the repo root.
   magnet-lab trust
       Whether this process may use Accessibility and post events (the windows and drag commands need it).
   magnet-lab window-at X,Y
@@ -47,6 +49,7 @@ func run(_ arguments: [String]) -> Int32 {
     case "simulate": return Lab.simulate(display: options.display(), steps: options.rest, placed: options.rects("window"))
     case "preview": return Lab.preview(options)
     case "show": return Lab.show(options)
+    case "menu": return Lab.menu(options)
     case "trust": return Lab.trust()
     case "window-at": return Lab.windowAt(options.rest.first.flatMap(Options.point))
     case "test-window": return Lab.testWindow(options)

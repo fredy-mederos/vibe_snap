@@ -6,7 +6,7 @@ clean architecture, SOLID, small focused types, tests for every rule. Work in a 
 
 ## Layers (Package.swift)
 
-Dependencies only point inwards: App → Platform → Application → Domain.
+Dependencies only point inwards: App → Platform → Application → Domain (UI is used by App and Platform).
 
 - `MagnetDomain`: entities and rules, pure geometry with no AppKit. `ZoneDetector` (which edge/corner the pointer
   is at, only outer edges count), `SnapLayout` (zone + width in grid columns → frame), `SnapSession` (the state
@@ -15,6 +15,8 @@ Dependencies only point inwards: App → Platform → Application → Domain.
 - `MagnetApplication`: use cases and the ports (protocols) they need. `DragSnapController` turns pointer events into
   previews and the final move; `SnappingService` turns snapping on/off with the permission and the preference.
   `Ports.swift` lists every port. No AppKit here either.
+- `MagnetUI`: views only (the snap preview, the menu's header with the switch, the How It Works rows). AppKit
+  drawing, no system access, so magnet-lab can draw them into PNGs.
 - `MagnetPlatform`: adapters for the ports: Accessibility windows, the window server's on-screen window list,
   NSEvent global monitors, NSScreen, the preview panel, the Accessibility permission, the login item, UserDefaults.
 - `UpdateCheck`: the GitHub release check shared with the other Vibe apps (same file; keep them in sync).
@@ -51,6 +53,7 @@ swift run magnet-lab neighbors               # the real windows on screen and wh
 swift run magnet-lab zones --display 3440x1440   # every zone's frame at every width
 swift run magnet-lab preview center 6 --out /tmp/p.png --dark   # draw the preview to a PNG and look at it
 swift run magnet-lab show left 5             # show the real preview panel for a few seconds
+swift run magnet-lab menu --dark --status permission --out /tmp/m.png   # draw the menu's custom rows
 swift run magnet-lab trust                   # can this process use Accessibility / post events?
 swift run magnet-lab test-window             # a window to drag that prints its frame as it moves
 swift run magnet-lab drag --from 1300,988 --to 0,700 --push -140   # a real drag with synthetic events
