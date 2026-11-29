@@ -34,6 +34,23 @@ enum Lab {
         return 0
     }
 
+    static func neighbors() -> Int32 {
+        let frames = OnScreenWindows().allFrames()
+        guard let display = Screens().displays.first else { return 1 }
+        print("\(frames.count) windows on screen:")
+        for frame in frames { print("  \(frame.text)") }
+        let finder = NeighborFinder()
+        for column in Column.allCases {
+            let neighbors = finder.neighbors(for: column, on: display, among: frames)
+            let plan = ColumnPlan(column: column, display: display, displayIndex: 0, neighbors: neighbors)
+            let start = plan.target(widthIndex: plan.startIndex, band: .full)
+            print("\(column): attaches to left edge \(neighbors.leftEdge.map { "\(Int($0))" } ?? "–"), right edge "
+                + "\(neighbors.rightEdge.map { "\(Int($0))" } ?? "–"); starts at \(start.widthLabel)"
+                + "\(start.isAttached ? " attached" : "") \(start.frame.text)")
+        }
+        return 0
+    }
+
     // MARK: Simulation
 
     /// A window that follows the pointer, like one being dragged by its title bar.
@@ -49,6 +66,12 @@ enum Lab {
         func window(at point: CGPoint) -> MovableWindow? { window }
     }
 
+    /// Windows already placed, from `--window X,Y,W,H` options.
+    struct PlacedWindows: WindowListing {
+        let frames: [CGRect]
+        func frames(excluding window: MovableWindow) -> [CGRect] { frames }
+    }
+
     struct OneDisplay: DisplayProviding {
         let display: Display
         var displays: [Display] { [display] }
@@ -56,17 +79,18 @@ enum Lab {
 
     final class PrintingPreview: SnapPreviewing {
         func show(_ target: SnapTarget) {
-            print("    preview \(target.zone) \(target.widthLabel) → \(target.frame.text)")
+            print("    preview \(target.zone) \(target.widthLabel)\(target.isAttached ? " attached" : "") → \(target.frame.text)")
         }
         func hide() { print("    preview hidden") }
     }
 
-    static func simulate(display: Display, steps: [String]) -> Int32 {
+    static func simulate(display: Display, steps: [String], placed: [CGRect]) -> Int32 {
         let frame = display.frame
         var pointer = CGPoint(x: frame.midX, y: frame.midY)
         let window = FollowingWindow(CGRect(x: pointer.x - 450, y: pointer.y - 670, width: 900, height: 700))
-        let controller = DragSnapController(windows: OneWindow(window: window), displays: OneDisplay(display: display),
-                                            preview: PrintingPreview())
+        let controller = DragSnapController(windows: OneWindow(window: window), otherWindows: PlacedWindows(frames: placed),
+                                            displays: OneDisplay(display: display), preview: PrintingPreview())
+        for frame in placed { print("placed window \(frame.text)") }
         print("press at \(pointer.text), window \(window.current.text)")
         controller.handle(.down(pointer))
 

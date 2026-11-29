@@ -11,6 +11,7 @@ import MagnetDomain
 public final class DragSnapController {
     private let windows: WindowLocating
     private let displays: DisplayProviding
+    private let otherWindows: WindowListing
     private let preview: SnapPreviewing
     private var session: SnapSession
     /// How far the pointer may move before the window under it has to have moved along.
@@ -27,8 +28,10 @@ public final class DragSnapController {
     private var phase: Phase = .idle
     private var shown: SnapTarget?
 
-    public init(windows: WindowLocating, displays: DisplayProviding, preview: SnapPreviewing, rules: SnapRules = SnapRules()) {
+    public init(windows: WindowLocating, otherWindows: WindowListing, displays: DisplayProviding,
+                preview: SnapPreviewing, rules: SnapRules = SnapRules()) {
         self.windows = windows
+        self.otherWindows = otherWindows
         self.displays = displays
         self.preview = preview
         self.session = SnapSession(rules: rules)
@@ -78,17 +81,19 @@ public final class DragSnapController {
                 phase = .ignoring
             } else if moved {
                 phase = .snapping(window: window)
-                track(point, deltaX: deltaX)
+                track(point, deltaX: deltaX, window: window)
             } else if hypot(point.x - start.x, point.y - start.y) > detectionDistance {
                 phase = .ignoring
             }
-        case .snapping:
-            track(point, deltaX: deltaX)
+        case .snapping(let window):
+            track(point, deltaX: deltaX, window: window)
         }
     }
 
-    private func track(_ point: CGPoint, deltaX: CGFloat) {
-        let target = session.pointerMoved(to: point, deltaX: deltaX, displays: displays.displays)
+    private func track(_ point: CGPoint, deltaX: CGFloat, window: MovableWindow) {
+        let target = session.pointerMoved(to: point, deltaX: deltaX, displays: displays.displays) {
+            otherWindows.frames(excluding: window)
+        }
         guard target != shown else { return }
         shown = target
         if let target { preview.show(target) } else { preview.hide() }

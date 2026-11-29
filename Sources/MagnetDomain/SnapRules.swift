@@ -24,6 +24,14 @@ public struct SnapRules: Equatable, Sendable {
     /// Moving the pointer this far down from the top edge drops a centered preview.
     public var centerReleaseDistance: CGFloat = 160
 
+    /// How close, in points, a window's edge has to be to a neighbor's to count as touching it, and a fitting width
+    /// to a grid width to take the grid width's place.
+    public var attachTolerance: CGFloat = 8
+    /// The shortest a window can be, as a fraction of the display's height, to count as a neighbor to attach to.
+    public var minNeighborHeight: CGFloat = 0.4
+    /// The widest it can be, as a fraction of the display's width (wider ones are maximized windows, not neighbors).
+    public var maxNeighborWidth: CGFloat = 0.85
+
     public init() {}
 
     public func maxSpan(for column: Column) -> Int {

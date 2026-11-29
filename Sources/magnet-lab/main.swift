@@ -12,11 +12,14 @@ magnet-lab: tools for developing Vibe Window Magnet
       The connected displays (Cocoa coordinates: origin bottom-left, y up).
   magnet-lab zones [--display WxH]
       Every zone's frame at every width, on the main display or a made-up one.
-  magnet-lab simulate [--display WxH] STEP...
+  magnet-lab neighbors
+      The windows on screen now, and what a window snapped to each column would attach to (main display).
+  magnet-lab simulate [--display WxH] [--window X,Y,W,H]... STEP...
       Replays a window drag through the real controller with a fake window and prints each preview and the
       final frame. Steps: at:X,Y (pointer jumps there), move:DX,DY (pointer moves, kept on the display),
       push:DX (the mouse moves sideways but the pointer is pinned, as at an edge), edge:left|right|top,
-      esc, drop. A drag starts with a press in the middle of the display.
+      esc, drop. A drag starts with a press in the middle of the display. --window places a window that's
+      already there, for the dragged one to attach to (repeat it for several).
       e.g. magnet-lab simulate edge:left push:-140 drop
   magnet-lab preview ZONE [SPAN] [--out FILE.png] [--scale S] [--dark]
       Draws the snap preview for a zone (left, center, right, left-top…) and width (grid columns, default 4)
@@ -40,7 +43,8 @@ func run(_ arguments: [String]) -> Int32 {
     switch command {
     case "displays": return Lab.displays()
     case "zones": return Lab.zones(display: options.display())
-    case "simulate": return Lab.simulate(display: options.display(), steps: options.rest)
+    case "neighbors": return Lab.neighbors()
+    case "simulate": return Lab.simulate(display: options.display(), steps: options.rest, placed: options.rects("window"))
     case "preview": return Lab.preview(options)
     case "show": return Lab.show(options)
     case "trust": return Lab.trust()

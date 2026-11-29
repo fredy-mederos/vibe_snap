@@ -16,7 +16,9 @@ Drag a window by its title bar to an edge of the screen and a preview shows wher
 | The top edge | The center column, the whole height |
 | A corner (along any edge) | The top or bottom half of that side's column |
 
-The column starts at a third of the screen. **While the preview shows, move sideways to change its width**, in
+Windows attach to the ones you already placed: with a window on the right, a window dragged to the top edge lands
+right next to it; between two windows, it fills the gap; a side column fills up to its neighbor. With nothing
+there, the column starts at a third of the screen. **While the preview shows, move sideways to change its width**, in
 twelfths of the screen (a sixth, a quarter, a third, five twelfths, a half, two thirds, three quarters): pull away
 from the edge to make it wider, push into the edge to make it narrower. At the top edge, right is wider (all the way
 to the full width) and left narrower. The preview shows the width as a fraction. Let go to snap; move well away from

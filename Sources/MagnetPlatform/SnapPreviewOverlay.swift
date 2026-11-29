@@ -87,7 +87,8 @@ public final class SnapPreviewView: NSView {
 
     public func update(for target: SnapTarget) {
         label.stringValue = target.widthLabel
-        detail.stringValue = "\(Int(target.frame.width)) × \(Int(target.frame.height))"
+        let size = "\(Int(target.frame.width)) × \(Int(target.frame.height))"
+        detail.stringValue = target.isAttached ? size + " · attached" : size
     }
 
     public override func viewDidChangeEffectiveAppearance() {

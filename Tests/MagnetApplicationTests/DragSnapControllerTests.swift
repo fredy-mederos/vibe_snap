@@ -26,6 +26,12 @@ struct FakeLocator: WindowLocating {
 }
 
 @MainActor
+struct FakeWindowList: WindowListing {
+    var placed: [CGRect] = []
+    func frames(excluding window: MovableWindow) -> [CGRect] { placed }
+}
+
+@MainActor
 struct FakeDisplays: DisplayProviding {
     var displays: [Display] = [Display(frame: CGRect(x: 0, y: 0, width: 3440, height: 1440),
                                        visibleFrame: CGRect(x: 0, y: 0, width: 3440, height: 1407))]
@@ -53,8 +59,9 @@ final class FakePreview: SnapPreviewing {
     let window = FakeWindow(CGRect(x: 800, y: 300, width: 900, height: 700))
     let preview = FakePreview()
 
-    func makeController(window: FakeWindow? = nil) -> DragSnapController {
-        DragSnapController(windows: FakeLocator(found: window ?? self.window), displays: FakeDisplays(), preview: preview)
+    func makeController(placed: [CGRect] = []) -> DragSnapController {
+        DragSnapController(windows: FakeLocator(found: window), otherWindows: FakeWindowList(placed: placed),
+                           displays: FakeDisplays(), preview: preview)
     }
 
     /// Drags the title bar from `from` to `to` in steps, moving the window along like the window server does.
@@ -128,7 +135,8 @@ final class FakePreview: SnapPreviewing {
     }
 
     @Test func noWindowUnderThePressDoesNothing() {
-        let controller = DragSnapController(windows: FakeLocator(found: nil), displays: FakeDisplays(), preview: preview)
+        let controller = DragSnapController(windows: FakeLocator(found: nil), otherWindows: FakeWindowList(),
+                                            displays: FakeDisplays(), preview: preview)
         controller.handle(.down(CGPoint(x: 500, y: 500)))
         controller.handle(.dragged(CGPoint(x: 0, y: 500), deltaX: -500))
         controller.handle(.up(CGPoint(x: 0, y: 500)))
@@ -144,6 +152,14 @@ final class FakePreview: SnapPreviewing {
         #expect(!preview.isVisible)
         controller.handle(.up(CGPoint(x: 0, y: 990)))
         #expect(window.applied.isEmpty)
+    }
+
+    @Test func theCenterAttachesToAWindowAlreadyOnTheRight() {
+        let controller = makeController(placed: [CGRect(x: 2293, y: 0, width: 1147, height: 1407)])
+        drag(controller, from: CGPoint(x: 1200, y: 990), to: CGPoint(x: 1720, y: 1440))
+        #expect(controller.target?.isAttached == true)
+        controller.handle(.up(CGPoint(x: 1720, y: 1440)))
+        #expect(window.applied.last == CGRect(x: 1146, y: 0, width: 1147, height: 1407))
     }
 
     @Test func theTopEdgeCentersTheWindow() {
@@ -190,7 +206,8 @@ final class FakePreferences: PreferencesStoring {
     let preferences = FakePreferences()
 
     func makeService(_ permission: FakePermission) -> SnappingService {
-        let controller = DragSnapController(windows: FakeLocator(), displays: FakeDisplays(), preview: FakePreview())
+        let controller = DragSnapController(windows: FakeLocator(), otherWindows: FakeWindowList(), displays: FakeDisplays(),
+                                            preview: FakePreview())
         return SnappingService(events: events, controller: controller, permission: permission, preferences: preferences)
     }
 

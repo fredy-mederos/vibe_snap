@@ -5,6 +5,7 @@ import MagnetPlatform
 /// Command-line options: `--name value` pairs and flags; whatever's left are positional arguments.
 struct Options {
     private var named: [String: String] = [:]
+    private var repeated: [String: [String]] = [:]
     private var flags: Set<String> = []
     private(set) var rest: [String] = []
 
@@ -16,6 +17,7 @@ struct Options {
                 let name = String(argument.dropFirst(2))
                 if index + 1 < arguments.count, !arguments[index + 1].hasPrefix("--") {
                     named[name] = arguments[index + 1]
+                    repeated[name, default: []].append(arguments[index + 1])
                     index += 1
                 } else {
                     flags.insert(name)
@@ -31,6 +33,8 @@ struct Options {
     func double(_ name: String) -> Double? { named[name].flatMap(Double.init) }
     func flag(_ name: String) -> Bool { flags.contains(name) }
     func point(_ name: String) -> CGPoint? { named[name].flatMap(Self.point) }
+    /// Every `--name X,Y,W,H`.
+    func rects(_ name: String) -> [CGRect] { (repeated[name] ?? []).compactMap(Self.rect) }
 
     /// `--display 3440x1440`: a made-up display with a 33 pt menu bar; else the real main display.
     @MainActor

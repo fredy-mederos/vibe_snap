@@ -79,3 +79,10 @@ public protocol SystemTilingSetting {
     /// Opens the settings where the person can turn it off.
     func openSettings()
 }
+
+/// The other windows on screen, so a snapped window can attach to the ones already placed.
+@MainActor
+public protocol WindowListing {
+    /// The frames of the normal windows on screen on the current Space, except `window` (the one being dragged).
+    func frames(excluding window: MovableWindow) -> [CGRect]
+}

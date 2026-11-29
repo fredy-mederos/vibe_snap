@@ -74,9 +74,9 @@ let laptop = Display(frame: CGRect(x: 3440, y: 0, width: 1512, height: 982),
     }
 
     @Test func widthsAreClampedPerColumn() {
-        #expect(layout.target(zone: Zone(.left), span: 20, displayIndex: 0, display: wide).span == 9)
-        #expect(layout.target(zone: Zone(.center), span: 20, displayIndex: 0, display: wide).span == 12)
-        #expect(layout.target(zone: Zone(.right), span: 0, displayIndex: 0, display: wide).span == 2)
+        #expect(layout.target(zone: Zone(.left), span: 20, displayIndex: 0, display: wide).widthLabel == "3/4")
+        #expect(layout.target(zone: Zone(.center), span: 20, displayIndex: 0, display: wide).widthLabel == "Full width")
+        #expect(layout.target(zone: Zone(.right), span: 0, displayIndex: 0, display: wide).widthLabel == "1/6")
     }
 
     @Test func labelsReduceTheFraction() {
@@ -100,7 +100,7 @@ let laptop = Display(frame: CGRect(x: 3440, y: 0, width: 1512, height: 982),
         #expect(session.pointerMoved(to: CGPoint(x: 400, y: 700), deltaX: -20, displays: [wide]) == nil)
         let target = session.pointerMoved(to: CGPoint(x: 0, y: 700), deltaX: -30, displays: [wide])
         #expect(target?.zone == Zone(.left))
-        #expect(target?.span == 4)
+        #expect(target?.widthLabel == "1/3")
         #expect(target?.frame == CGRect(x: 0, y: 0, width: 1147, height: 1407))
     }
 
@@ -111,25 +111,25 @@ let laptop = Display(frame: CGRect(x: 3440, y: 0, width: 1512, height: 982),
         for x in stride(from: 10, through: 140, by: 10) {
             session.pointerMoved(to: CGPoint(x: CGFloat(x), y: 700), deltaX: 10, displays: [wide])
         }
-        #expect(session.target?.span == 6)
+        #expect(session.target?.widthLabel == "1/2")
         #expect(session.target?.widthLabel == "1/2")
         // Back to the edge, then push 140 pt into it: the pointer stays at 0, the mouse keeps reporting movement.
         for x in stride(from: 130, through: 0, by: -10) {
             session.pointerMoved(to: CGPoint(x: CGFloat(x), y: 700), deltaX: -10, displays: [wide])
         }
-        #expect(session.target?.span == 4)
+        #expect(session.target?.widthLabel == "1/3")
         for _ in 0..<14 { session.pointerMoved(to: CGPoint(x: 0, y: 700), deltaX: -10, displays: [wide]) }
-        #expect(session.target?.span == 2)
+        #expect(session.target?.widthLabel == "1/6")
     }
 
     @Test func pushingPastTheNarrowestDoesntPileUp() {
         var session = SnapSession()
         session.pointerMoved(to: CGPoint(x: 0, y: 700), deltaX: 0, displays: [wide])
         for _ in 0..<100 { session.pointerMoved(to: CGPoint(x: 0, y: 700), deltaX: -50, displays: [wide]) }
-        #expect(session.target?.span == 2)
+        #expect(session.target?.widthLabel == "1/6")
         // One column's worth back out widens right away.
         session.pointerMoved(to: CGPoint(x: 70, y: 700), deltaX: 70, displays: [wide])
-        #expect(session.target?.span == 3)
+        #expect(session.target?.widthLabel == "1/4")
     }
 
     @Test func theRightColumnWidensToTheLeft() {
@@ -137,11 +137,11 @@ let laptop = Display(frame: CGRect(x: 3440, y: 0, width: 1512, height: 982),
         session.pointerMoved(to: CGPoint(x: 3440, y: 700), deltaX: 20, displays: [wide])
         session.pointerMoved(to: CGPoint(x: 3300, y: 700), deltaX: -140, displays: [wide])
         #expect(session.target?.zone == Zone(.right))
-        #expect(session.target?.span == 6)
+        #expect(session.target?.widthLabel == "1/2")
         #expect(session.target?.frame.maxX == 3440)
         session.pointerMoved(to: CGPoint(x: 3440, y: 700), deltaX: 140, displays: [wide])
         session.pointerMoved(to: CGPoint(x: 3440, y: 700), deltaX: 70, displays: [wide])
-        #expect(session.target?.span == 3)
+        #expect(session.target?.widthLabel == "1/4")
     }
 
     @Test func theCenterWidensToTheRightUpToTheFullWidth() {
@@ -149,7 +149,7 @@ let laptop = Display(frame: CGRect(x: 3440, y: 0, width: 1512, height: 982),
         session.pointerMoved(to: CGPoint(x: 1720, y: 1440), deltaX: 0, displays: [wide])
         #expect(session.target?.zone == Zone(.center))
         session.pointerMoved(to: CGPoint(x: 1860, y: 1440), deltaX: 140, displays: [wide])
-        #expect(session.target?.span == 6)
+        #expect(session.target?.widthLabel == "1/2")
         #expect(session.target?.frame.midX == 1720)
         session.pointerMoved(to: CGPoint(x: 3000, y: 1440), deltaX: 2000, displays: [wide])
         #expect(session.target?.widthLabel == "Full width")
@@ -157,7 +157,7 @@ let laptop = Display(frame: CGRect(x: 3440, y: 0, width: 1512, height: 982),
         // Moving left along the top edge narrows it, without switching to the left column's corner.
         session.pointerMoved(to: CGPoint(x: 100, y: 1440), deltaX: -560, displays: [wide])
         #expect(session.target?.zone == Zone(.center))
-        #expect(session.target?.span == 4)
+        #expect(session.target?.widthLabel == "1/3")
     }
 
     @Test func slidingAlongTheEdgeIntoACornerKeepsTheWidth() {
@@ -166,7 +166,7 @@ let laptop = Display(frame: CGRect(x: 3440, y: 0, width: 1512, height: 982),
         session.pointerMoved(to: CGPoint(x: 70, y: 700), deltaX: 70, displays: [wide])
         session.pointerMoved(to: CGPoint(x: 70, y: 1400), deltaX: 0, displays: [wide])
         #expect(session.target?.zone == Zone(.left, .top))
-        #expect(session.target?.span == 5)
+        #expect(session.target?.widthLabel == "5/12")
         session.pointerMoved(to: CGPoint(x: 70, y: 20), deltaX: 0, displays: [wide])
         #expect(session.target?.zone == Zone(.left, .bottom))
     }
@@ -193,7 +193,7 @@ let laptop = Display(frame: CGRect(x: 3440, y: 0, width: 1512, height: 982),
         session.pointerMoved(to: CGPoint(x: 900, y: 700), deltaX: 600, displays: [wide])
         #expect(session.target == nil)
         session.pointerMoved(to: CGPoint(x: 0, y: 700), deltaX: -900, displays: [wide])
-        #expect(session.target?.span == 4)
+        #expect(session.target?.widthLabel == "1/3")
     }
 
     @Test func movingToAnotherDisplayDropsThePreview() {
@@ -226,5 +226,73 @@ let laptop = Display(frame: CGRect(x: 3440, y: 0, width: 1512, height: 982),
         }
         #expect(Zone(name: "middle") == nil)
         #expect(Zone(name: "left-side") == nil)
+    }
+}
+
+@Suite struct NeighborTests {
+    let rightThird = CGRect(x: 2293, y: 0, width: 1147, height: 1407)
+    let leftThird = CGRect(x: 0, y: 0, width: 1147, height: 1407)
+    let centerThird = CGRect(x: 1147, y: 0, width: 1146, height: 1407)
+
+    func start(_ column: Column, among windows: [CGRect]) -> SnapTarget {
+        let neighbors = NeighborFinder().neighbors(for: column, on: wide, among: windows)
+        let plan = ColumnPlan(column: column, display: wide, displayIndex: 0, neighbors: neighbors)
+        return plan.target(widthIndex: plan.startIndex, band: .full)
+    }
+
+    @Test func theCenterAttachesToTheWindowOnTheRight() {
+        let target = start(.center, among: [rightThird])
+        #expect(target.frame == CGRect(x: 1146, y: 0, width: 1147, height: 1407))
+        #expect(target.isAttached)
+        #expect(target.widthLabel == "1/3")
+    }
+
+    @Test func theCenterFillsTheGapBetweenTwoWindows() {
+        let left = CGRect(x: 0, y: 0, width: 860, height: 1407)
+        let target = start(.center, among: [left, rightThird])
+        #expect(target.frame == CGRect(x: 860, y: 0, width: 1433, height: 1407))
+        #expect(target.isAttached)
+        #expect(target.widthLabel == "5/12")
+    }
+
+    @Test func sideColumnsFillUpToTheirNeighbor() {
+        #expect(start(.left, among: [centerThird, rightThird]).frame == CGRect(x: 0, y: 0, width: 1147, height: 1407))
+        #expect(start(.left, among: [rightThird]).widthLabel == "2/3")
+        #expect(start(.right, among: [leftThird]).widthLabel == "2/3")
+        #expect(start(.right, among: [leftThird]).frame.minX == 1147)
+    }
+
+    @Test func aGapOffTheGridGetsItsOwnWidth() {
+        let right = CGRect(x: 1900, y: 0, width: 1540, height: 1407)
+        let neighbors = NeighborFinder().neighbors(for: .left, on: wide, among: [right])
+        let plan = ColumnPlan(column: .left, display: wide, displayIndex: 0, neighbors: neighbors)
+        let fit = plan.target(widthIndex: plan.startIndex, band: .full)
+        #expect(fit.widthLabel == "Fit")
+        #expect(fit.frame.width == 1900)
+        #expect(plan.target(widthIndex: plan.startIndex - 1, band: .full).widthLabel == "1/2")
+        #expect(plan.target(widthIndex: plan.startIndex + 1, band: .full).widthLabel == "7/12")
+    }
+
+    @Test func windowsThatArentPlacedInColumnsAreIgnored() {
+        let floating = CGRect(x: 542, y: 0, width: 2463, height: 1312)
+        let maximized = CGRect(x: 0, y: 0, width: 3440, height: 1407)
+        let short = CGRect(x: 2293, y: 900, width: 1147, height: 300)
+        for column in Column.allCases {
+            #expect(NeighborFinder().neighbors(for: column, on: wide, among: [floating, maximized, short]) == Neighbors())
+        }
+    }
+
+    @Test func aChainOfWindowsFromTheSideCounts() {
+        // The center window isn't against a side, but it touches the right one, which is.
+        #expect(NeighborFinder().placedColumns(among: [centerThird, rightThird], in: wide.visibleFrame).count == 2)
+        #expect(NeighborFinder().placedColumns(among: [centerThird], in: wide.visibleFrame).isEmpty)
+    }
+
+    @Test func widerKeepsTheCenterAgainstItsNeighbor() {
+        var session = SnapSession()
+        session.pointerMoved(to: CGPoint(x: 1720, y: 1440), deltaX: 0, displays: [wide]) { [rightThird] }
+        session.pointerMoved(to: CGPoint(x: 1860, y: 1440), deltaX: 140, displays: [wide]) { [] }
+        #expect(session.target?.widthLabel == "1/2")
+        #expect(session.target?.frame.maxX == 2293)
     }
 }
