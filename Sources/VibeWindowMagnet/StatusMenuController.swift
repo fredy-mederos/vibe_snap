@@ -28,9 +28,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
     /// Dims the icon while snapping is off or not allowed, and marks a waiting update.
     func refreshIcon() {
         guard let button = statusItem.button else { return }
-        let image = NSImage(systemSymbolName: "rectangle.split.3x1", accessibilityDescription: BuildInfo.name)
-        image?.isTemplate = true
-        button.image = image
+        if button.image == nil { button.image = MenuBarIcon.make() }
         button.appearsDisabled = !snapping.isActive
         var tips = [BuildInfo.name]
         if !snapping.isEnabled { tips.append("Snapping is off") } else if !snapping.hasPermission {
