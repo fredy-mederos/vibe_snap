@@ -9,6 +9,7 @@
 "menu.allowAccessibility.subtitle" = "مطلوب لتحريك نوافذ التطبيقات الأخرى";
 "tiling.header" = "أوقفه في macOS";
 "tiling.intro" = "يحرّك macOS أيضًا النوافذ التي تسحبها إلى حافة الشاشة، وهذا يتعارض مع Vibe Snap. أوقف كل مفتاح من هذه المفاتيح:";
+"tiling.click" = "انقر على أحدها لفتح %@ عنده مباشرةً.";
 "tiling.where" = "في %@:";
 "tiling.on" = "مُفعّل";
 "tiling.off" = "مُعطّل";

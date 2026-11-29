@@ -9,6 +9,7 @@
 "menu.allowAccessibility.subtitle" = "需要它才能移動其他 App 的視窗";
 "tiling.header" = "在 macOS 中關閉";
 "tiling.intro" = "macOS 也會移動拖到螢幕邊緣的視窗，會與 Vibe Snap 衝突。請逐一關閉以下開關：";
+"tiling.click" = "按一下其中一項即可在「%@」中直接打開它。";
 "tiling.where" = "在「%@」中：";
 "tiling.on" = "開啟";
 "tiling.off" = "關閉";

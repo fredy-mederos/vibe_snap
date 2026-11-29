@@ -7,7 +7,7 @@ extension TilingGuide {
     public static func make(states: [MacTilingState], wording: SystemSettingsWording) -> TilingGuide {
         let groups = MacSettingsSection.allCases.compactMap { section -> Group? in
             let items = states.filter { $0.option.section == section }
-                .map { Item(name: wording.name(of: $0.option), isOn: $0.isOn) }
+                .map { Item(option: $0.option, name: wording.name(of: $0.option), isOn: $0.isOn) }
             guard !items.isEmpty else { return nil }
             return Group(path: [wording.settingsAppName, wording.paneName, wording.name(of: section)], items: items)
         }

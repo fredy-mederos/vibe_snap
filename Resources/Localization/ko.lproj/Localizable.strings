@@ -9,6 +9,7 @@
 "menu.allowAccessibility.subtitle" = "다른 앱의 윈도우를 옮기는 데 필요함";
 "tiling.header" = "macOS에서 끄기";
 "tiling.intro" = "macOS도 가장자리로 드래그한 윈도우를 옮기기 때문에 Vibe Snap과 충돌합니다. 다음 스위치를 하나씩 끄십시오:";
+"tiling.click" = "하나를 클릭하면 %@의 해당 위치가 열립니다.";
 "tiling.where" = "%@에서:";
 "tiling.on" = "켬";
 "tiling.off" = "끔";

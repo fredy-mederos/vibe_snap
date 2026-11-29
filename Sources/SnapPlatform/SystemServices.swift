@@ -74,8 +74,20 @@ public struct MacTilingSettings: SystemTilingSetting {
         return MacTilingOption.allCases.map { MacTilingState(option: $0, isOn: Self.isOn($0)) }
     }
 
-    public func openSettings() {
-        NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.Desktop-Settings.extension")!)
+    public func openSettings(at option: MacTilingOption?) {
+        var address = "x-apple.systempreferences:com.apple.Desktop-Settings.extension"
+        if let option { address += "?" + Self.anchor(of: option) }
+        NSWorkspace.shared.open(URL(string: address)!)
+    }
+
+    /// The pane's anchor for each switch: what `anchors of pane id "com.apple.Desktop-Settings.extension"` lists in
+    /// System Settings' AppleScript dictionary. A link with it opens the pane at that switch.
+    nonisolated public static func anchor(of option: MacTilingOption) -> String {
+        switch option {
+        case .edgeTiling: "dragToScreenEdge"
+        case .menuBarFill: "dragToTopScreenEdge"
+        case .missionControlTopDrag: "enterMissionControlByTopWindowDrag"
+        }
     }
 
     private static func isOn(_ option: MacTilingOption) -> Bool {

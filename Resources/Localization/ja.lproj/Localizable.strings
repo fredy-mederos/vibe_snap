@@ -9,6 +9,7 @@
 "menu.allowAccessibility.subtitle" = "ほかのアプリのウインドウを動かすのに必要です";
 "tiling.header" = "macOSでオフにする";
 "tiling.intro" = "macOSも端にドラッグしたウインドウを動かすため、Vibe Snapとぶつかります。次のスイッチをひとつずつオフにしてください:";
+"tiling.click" = "クリックすると、%@のその場所が開きます。";
 "tiling.where" = "%@で:";
 "tiling.on" = "オン";
 "tiling.off" = "オフ";

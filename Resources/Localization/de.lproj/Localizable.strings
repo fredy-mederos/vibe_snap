@@ -9,6 +9,7 @@
 "menu.allowAccessibility.subtitle" = "Nötig, um Fenster anderer Apps zu bewegen";
 "tiling.header" = "In macOS ausschalten";
 "tiling.intro" = "macOS bewegt Fenster, die du an einen Rand ziehst, ebenfalls, und das stört Vibe Snap. Schalte jeden dieser Schalter aus:";
+"tiling.click" = "Klicke auf einen, um %@ genau dort zu öffnen.";
 "tiling.where" = "In %@:";
 "tiling.on" = "Ein";
 "tiling.off" = "Aus";

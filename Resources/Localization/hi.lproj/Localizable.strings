@@ -9,6 +9,7 @@
 "menu.allowAccessibility.subtitle" = "दूसरे ऐप्स की विंडो हिलाने के लिए ज़रूरी";
 "tiling.header" = "macOS में बंद करें";
 "tiling.intro" = "macOS भी किनारे तक खींची गई विंडो को हिलाता है, और यह Vibe Snap से टकराता है। इनमें से हर स्विच बंद करें:";
+"tiling.click" = "%@ को सीधे वहीं खोलने के लिए किसी एक पर क्लिक करें।";
 "tiling.where" = "%@ में:";
 "tiling.on" = "चालू";
 "tiling.off" = "बंद";

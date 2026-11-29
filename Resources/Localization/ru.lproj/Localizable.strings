@@ -9,6 +9,7 @@
 "menu.allowAccessibility.subtitle" = "Нужно, чтобы двигать окна других приложений";
 "tiling.header" = "Выключите в macOS";
 "tiling.intro" = "macOS тоже двигает окна, которые вы тянете к краю, и это мешает Vibe Snap. Выключите каждый из этих переключателей:";
+"tiling.click" = "Нажмите на любой, чтобы открыть %@ прямо на нём.";
 "tiling.where" = "В разделе %@:";
 "tiling.on" = "Вкл.";
 "tiling.off" = "Выкл.";

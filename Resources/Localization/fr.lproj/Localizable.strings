@@ -9,6 +9,7 @@
 "menu.allowAccessibility.subtitle" = "Nécessaire pour déplacer les fenêtres des autres apps";
 "tiling.header" = "À désactiver dans macOS";
 "tiling.intro" = "macOS déplace aussi les fenêtres que vous faites glisser vers un bord, et cela entre en conflit avec Vibe Snap. Désactivez chacun de ces interrupteurs :";
+"tiling.click" = "Cliquez sur l’un d’eux pour ouvrir %@ juste à cet endroit.";
 "tiling.where" = "Dans %@ :";
 "tiling.on" = "Activé";
 "tiling.off" = "Désactivé";

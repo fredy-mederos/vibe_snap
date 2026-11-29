@@ -98,3 +98,14 @@ private func placeholders(_ text: String) -> [String] {
         #expect(english.name(of: .edgeTiling) == "Drag windows to left or right edge of screen to tile")
     }
 }
+
+@Suite struct SettingsLinkTests {
+    /// The anchors System Settings lists for Desktop & Dock (`get name of anchors of pane id
+    /// "com.apple.Desktop-Settings.extension"`, macOS 26): every switch links to one of its own.
+    @Test func everySwitchHasItsOwnAnchor() {
+        let anchors = MacTilingOption.allCases.map(MacTilingSettings.anchor)
+        #expect(Set(anchors).count == MacTilingOption.allCases.count)
+        #expect(Set(anchors).isSubset(of: ["dragToScreenEdge", "dragToTopScreenEdge",
+                                           "enterMissionControlByTopWindowDrag"]))
+    }
+}

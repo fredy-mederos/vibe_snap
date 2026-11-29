@@ -225,7 +225,9 @@ enum Lab {
         var rows: [NSView] = [header]
         if states.contains(where: \.isOn) {
             rows.append(sectionTitle(L10n.text(.tilingHeader)))
-            rows.append(TilingGuideView(guide: TilingGuide.make(states: states, wording: wording(options))))
+            let words = wording(options)
+            rows += TilingGuideRows.make(TilingGuide.make(states: states, wording: words),
+                                         settingsApp: words.settingsAppName) { _ in }
         }
         rows += [sectionTitle(L10n.text(.howItWorks)), MenuHelpView()]
         let appearance = NSAppearance(named: options.flag("dark") ? .darkAqua : .aqua)
@@ -243,6 +245,15 @@ enum Lab {
     }
 
     static func tiling(_ options: Options) -> Int32 {
+        if let name = options.string("open") {
+            guard let option = MacTilingOption(rawValue: name) else {
+                print("Name a switch: \(MacTilingOption.allCases.map(\.rawValue).joined(separator: ", "))")
+                return 2
+            }
+            MacTilingSettings().openSettings(at: option)
+            print("Opened System Settings at \(MacTilingSettings.anchor(of: option))")
+            return 0
+        }
         let states = MacTilingSettings().states
         guard !states.isEmpty else {
             print("This macOS has no window tiling (it came in macOS 15), so nothing clashes.")
@@ -268,8 +279,9 @@ enum Lab {
         label.font = .systemFont(ofSize: 11, weight: .semibold)
         label.textColor = .secondaryLabelColor
         label.sizeToFit()
-        let view = NSView(frame: NSRect(x: 0, y: 0, width: MenuMetrics.width, height: label.frame.height + 2))
-        label.frame.origin = CGPoint(x: MenuMetrics.inset, y: 1)
+        // With the room a separator and the header's own padding take in the real menu.
+        let view = NSView(frame: NSRect(x: 0, y: 0, width: MenuMetrics.width, height: label.frame.height + 16))
+        label.frame.origin = CGPoint(x: MenuMetrics.inset, y: 3)
         view.addSubview(label)
         return view
     }

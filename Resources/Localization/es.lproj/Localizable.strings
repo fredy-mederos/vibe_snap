@@ -9,6 +9,7 @@
 "menu.allowAccessibility.subtitle" = "Hace falta para mover las ventanas de otras apps";
 "tiling.header" = "Desactiva esto en macOS";
 "tiling.intro" = "macOS también mueve las ventanas que arrastras a un borde, y choca con Vibe Snap. Desactiva cada uno de estos interruptores:";
+"tiling.click" = "Haz clic en uno para abrir %@ justo ahí.";
 "tiling.where" = "En %@:";
 "tiling.on" = "Activado";
 "tiling.off" = "Desactivado";

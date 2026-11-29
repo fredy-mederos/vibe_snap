@@ -200,9 +200,10 @@ final class ColumnsPicture: NSView {
 /// Draws custom menu rows into an image, for checking them without opening the menu (snap-lab menu).
 @MainActor
 public enum MenuSnapshot {
-    public static func png(of views: [NSView], appearance: NSAppearance?) -> Data? {
+    /// `gap`: room between rows; real menu items with views touch, so 0 matches the menu.
+    public static func png(of views: [NSView], appearance: NSAppearance?, gap: CGFloat = 0) -> Data? {
         let width = MenuMetrics.width
-        let height = views.reduce(0) { $0 + $1.frame.height } + CGFloat(views.count - 1) * 9
+        let height = views.reduce(0) { $0 + $1.frame.height } + CGFloat(views.count - 1) * gap
         let container = NSView(frame: NSRect(x: 0, y: 0, width: width, height: height))
         container.appearance = appearance
         container.wantsLayer = true
@@ -214,7 +215,7 @@ public enum MenuSnapshot {
             y -= view.frame.height
             view.frame.origin = CGPoint(x: 0, y: y)
             container.addSubview(view)
-            y -= 9
+            y -= gap
         }
         container.layoutSubtreeIfNeeded()
         guard let rep = container.bitmapImageRepForCachingDisplay(in: container.bounds) else { return nil }

@@ -39,8 +39,8 @@ public struct MacTilingState: Equatable, Sendable {
 public protocol SystemTilingSetting {
     /// The options this macOS has, in the order Settings shows them.
     var states: [MacTilingState] { get }
-    /// Opens System Settings → Desktop & Dock.
-    func openSettings()
+    /// Opens System Settings → Desktop & Dock, scrolled to `option`'s switch when there is one.
+    func openSettings(at option: MacTilingOption?)
 }
 
 extension SystemTilingSetting {

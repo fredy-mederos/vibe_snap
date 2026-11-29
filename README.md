@@ -29,7 +29,7 @@ It speaks 21 languages and follows your Mac's.
 
 macOS has window tiling of its own that fights with snapping: it also moves windows dragged to an edge. While any of
 it is on, the menu lists each switch to turn off, one by one, in the exact words System Settings uses in your
-language, and whether it's still on. In English they are, in System Settings → Desktop & Dock:
+language, and whether it's still on; click one and System Settings opens right at it. In English they are, in System Settings → Desktop & Dock:
 
 - Windows: "Drag windows to left or right edge of screen to tile"
 - Windows: "Drag windows to menu bar to fill screen"

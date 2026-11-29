@@ -9,6 +9,7 @@
 "menu.allowAccessibility.subtitle" = "Potrzebne do przesuwania okien innych aplikacji";
 "tiling.header" = "Wyłącz w macOS";
 "tiling.intro" = "macOS też przesuwa okna przeciągnięte do krawędzi, a to koliduje z Vibe Snap. Wyłącz każdy z tych przełączników:";
+"tiling.click" = "Kliknij jeden, aby otworzyć %@ dokładnie w tym miejscu.";
 "tiling.where" = "W %@:";
 "tiling.on" = "Włączone";
 "tiling.off" = "Wyłączone";

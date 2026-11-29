@@ -9,6 +9,7 @@
 "menu.allowAccessibility.subtitle" = "Nodig om vensters van andere apps te verplaatsen";
 "tiling.header" = "Uitzetten in macOS";
 "tiling.intro" = "macOS verplaatst ook vensters die je naar een rand sleept, en dat botst met Vibe Snap. Zet elk van deze schakelaars uit:";
+"tiling.click" = "Klik op een schakelaar om %@ precies daar te openen.";
 "tiling.where" = "In %@:";
 "tiling.on" = "Aan";
 "tiling.off" = "Uit";

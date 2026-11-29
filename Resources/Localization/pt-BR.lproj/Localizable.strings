@@ -9,6 +9,7 @@
 "menu.allowAccessibility.subtitle" = "Necessário para mover as janelas de outros apps";
 "tiling.header" = "Desative no macOS";
 "tiling.intro" = "O macOS também move as janelas que você arrasta até uma borda, e isso conflita com o Vibe Snap. Desative cada um destes botões:";
+"tiling.click" = "Clique em um para abrir %@ exatamente nele.";
 "tiling.where" = "Em %@:";
 "tiling.on" = "Ativado";
 "tiling.off" = "Desativado";

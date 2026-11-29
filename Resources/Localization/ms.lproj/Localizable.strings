@@ -9,6 +9,7 @@
 "menu.allowAccessibility.subtitle" = "Diperlukan untuk mengalihkan tetingkap app lain";
 "tiling.header" = "Matikan dalam macOS";
 "tiling.intro" = "macOS juga mengalihkan tetingkap yang anda seret ke tepi, dan ini bertembung dengan Vibe Snap. Matikan setiap suis ini:";
+"tiling.click" = "Klik salah satu untuk membuka %@ tepat di situ.";
 "tiling.where" = "Dalam %@:";
 "tiling.on" = "Hidup";
 "tiling.off" = "Mati";

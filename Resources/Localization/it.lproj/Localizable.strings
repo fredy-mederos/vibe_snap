@@ -9,6 +9,7 @@
 "menu.allowAccessibility.subtitle" = "Serve per spostare le finestre delle altre app";
 "tiling.header" = "Da disattivare in macOS";
 "tiling.intro" = "Anche macOS sposta le finestre che trascini su un bordo, ed entra in conflitto con Vibe Snap. Disattiva ognuno di questi interruttori:";
+"tiling.click" = "Fai clic su uno per aprire %@ proprio lì.";
 "tiling.where" = "In %@:";
 "tiling.on" = "Attivo";
 "tiling.off" = "Disattivo";

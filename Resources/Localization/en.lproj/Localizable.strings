@@ -9,6 +9,7 @@
 "menu.allowAccessibility.subtitle" = "Needed to move other apps' windows";
 "tiling.header" = "Turn Off in macOS";
 "tiling.intro" = "macOS also moves windows you drag to an edge, and it clashes with Vibe Snap. Turn off each of these switches:";
+"tiling.click" = "Click one to open %@ right at it.";
 "tiling.where" = "In %@:";
 "tiling.on" = "On";
 "tiling.off" = "Off";

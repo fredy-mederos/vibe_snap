@@ -9,6 +9,7 @@
 "menu.allowAccessibility.subtitle" = "จำเป็นสำหรับการย้ายหน้าต่างของแอปอื่น";
 "tiling.header" = "ปิดใน macOS";
 "tiling.intro" = "macOS ก็ย้ายหน้าต่างที่คุณลากไปที่ขอบเช่นกัน และจะชนกับ Vibe Snap ให้ปิดสวิตช์เหล่านี้ทีละตัว:";
+"tiling.click" = "คลิกที่รายการใดก็ได้เพื่อเปิด %@ ตรงจุดนั้น";
 "tiling.where" = "ใน %@:";
 "tiling.on" = "เปิด";
 "tiling.off" = "ปิด";

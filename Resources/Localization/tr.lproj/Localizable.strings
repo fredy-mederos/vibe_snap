@@ -9,6 +9,7 @@
 "menu.allowAccessibility.subtitle" = "Diğer uygulamaların pencerelerini taşımak için gerekli";
 "tiling.header" = "macOS’te Kapatın";
 "tiling.intro" = "macOS da kenara sürüklediğiniz pencereleri taşır ve bu Vibe Snap ile çakışır. Bu anahtarların her birini kapatın:";
+"tiling.click" = "%@ uygulamasını tam o noktada açmak için birine tıklayın.";
 "tiling.where" = "%@ içinde:";
 "tiling.on" = "Açık";
 "tiling.off" = "Kapalı";

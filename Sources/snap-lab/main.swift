@@ -30,9 +30,9 @@ snap-lab: tools for developing Vibe Snap
   snap-lab menu [--status on|off|permission] [--tiling now|on|off] [--dark] [--out FILE.png]
       Draws the menu's custom rows (the header with the switch, what to turn off in macOS, How It Works) into a
       PNG. --tiling: this Mac's tiling settings (default), or all on or all off. Run from the repo root.
-  snap-lab tiling
+  snap-lab tiling [--open edgeTiling|menuBarFill|missionControlTopDrag]
       macOS's tiling settings that clash with snapping, whether each is on, and where System Settings has them,
-      in its own words.
+      in its own words. --open opens System Settings at that switch, as clicking it in the menu does.
   snap-lab trust
       Whether this process may use Accessibility and post events (the windows and drag commands need it).
   snap-lab window-at X,Y

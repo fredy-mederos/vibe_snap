@@ -25,6 +25,7 @@ public enum L10n {
 
         case tilingHeader = "tiling.header"
         case tilingIntro = "tiling.intro"
+        case tilingClick = "tiling.click"
         case tilingWhere = "tiling.where"
         case tilingOn = "tiling.on"
         case tilingOff = "tiling.off"

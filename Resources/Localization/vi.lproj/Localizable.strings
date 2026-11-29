@@ -9,6 +9,7 @@
 "menu.allowAccessibility.subtitle" = "Cần để di chuyển cửa sổ của các ứng dụng khác";
 "tiling.header" = "Tắt trong macOS";
 "tiling.intro" = "macOS cũng di chuyển cửa sổ bạn kéo tới cạnh màn hình, và việc này xung đột với Vibe Snap. Hãy tắt từng công tắc sau:";
+"tiling.click" = "Bấm vào một mục để mở %@ ngay tại đó.";
 "tiling.where" = "Trong %@:";
 "tiling.on" = "Bật";
 "tiling.off" = "Tắt";

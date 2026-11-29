@@ -70,7 +70,9 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         if snapping.isEnabled && tiling.contains(where: \.isOn) {
             menu.addItem(.separator())
             menu.addItem(.sectionHeader(title: L10n.text(.tilingHeader)))
-            menu.addItem(viewItem(TilingGuideView(guide: .make(states: tiling, wording: settingsWording))))
+            let guide = TilingGuide.make(states: tiling, wording: settingsWording)
+            TilingGuideRows.make(guide, settingsApp: settingsWording.settingsAppName) { [systemTiling] option in systemTiling.openSettings(at: option) }
+                .map(viewItem).forEach(menu.addItem)
             menu.addItem(item(L10n.text(.tilingOpen, settingsWording.paneName), #selector(openTilingSettings),
                               symbol: "gearshape", tint: .systemOrange))
         }
@@ -140,7 +142,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
     }
 
     @objc private func openTilingSettings() {
-        systemTiling.openSettings()
+        systemTiling.openSettings(at: nil)
     }
 
     @objc private func toggleLoginItem() {

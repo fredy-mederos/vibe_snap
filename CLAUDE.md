@@ -39,7 +39,10 @@ Localizable.strings`, which `build-app.sh` copies into the app; `CFBundleLocaliz
 Code only asks for `L10n.Key` cases (`L10n.text(.quit, name)`), never raw strings. To add a text: a case in
 `L10n.Key`, then the key in every language's file (`LocalizationTests` fails until every language has it, with the
 same placeholders; use `%1$@ %2$@` when there are two). Labels of macOS's own settings are not ours to translate:
-`SystemSettingsTexts` quotes them from System Settings, so the menu says exactly what the person sees there.
+`SystemSettingsTexts` quotes them from System Settings, so the menu says exactly what the person sees there. Each
+switch in the menu is its own row that opens Settings at it: `x-apple.systempreferences:com.apple.Desktop-Settings
+.extension?<anchor>`, with the pane's anchors (`MacTilingSettings.anchor`; list them with `osascript -e 'tell
+application "System Settings" to get name of anchors of pane id "com.apple.Desktop-Settings.extension"'`).
 
 ## How snapping works
 
@@ -72,6 +75,7 @@ swift run snap-lab show left 5             # show the real preview panel for a f
 swift run snap-lab menu --dark --status permission --out /tmp/m.png   # draw the menu's custom rows
 swift run snap-lab menu --lang es --tiling on --out /tmp/m.png   # …in Spanish, with every macOS switch on
 swift run snap-lab tiling                  # the clashing macOS settings, on or off, in System Settings' words
+swift run snap-lab tiling --open edgeTiling   # open System Settings right at that switch, as the menu does
 swift run snap-lab trust                   # can this process use Accessibility / post events?
 swift run snap-lab test-window             # a window to drag that prints its frame as it moves
 swift run snap-lab drag --from 1300,988 --to 0,700 --push -140   # a real drag with synthetic events

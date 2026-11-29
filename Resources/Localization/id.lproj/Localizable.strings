@@ -9,6 +9,7 @@
 "menu.allowAccessibility.subtitle" = "Diperlukan untuk memindahkan jendela app lain";
 "tiling.header" = "Matikan di macOS";
 "tiling.intro" = "macOS juga memindahkan jendela yang Anda seret ke tepi, dan ini bentrok dengan Vibe Snap. Matikan setiap sakelar berikut:";
+"tiling.click" = "Klik salah satu untuk membuka %@ tepat di situ.";
 "tiling.where" = "Di %@:";
 "tiling.on" = "Nyala";
 "tiling.off" = "Mati";
