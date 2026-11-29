@@ -15,11 +15,8 @@
 "tiling.off" = "Disattivo";
 "tiling.open" = "Apri %@…";
 "menu.howItWorks" = "Come funziona";
-"help.sides" = "Trascina una finestra dalla barra del titolo sul bordo sinistro o destro: si posiziona su quel lato";
-"help.top" = "Trascinala sul bordo in alto: si posiziona al centro";
-"help.corners" = "Trascinala in un angolo: occupa la metà superiore o inferiore";
-"help.width" = "Prima di rilasciarla, sposta il mouse di lato per cambiare la larghezza";
-"help.attach" = "Si aggancia alle finestre già posizionate";
+"help.drag" = "Trascina una finestra su un bordo o in un angolo per posizionarla";
+"help.width" = "Prima di rilasciarla, spostala di lato per cambiarne la larghezza";
 "menu.gap" = "Margine tra le finestre";
 "menu.gap.none" = "Nessuno";
 "menu.gap.points" = "%d pt";

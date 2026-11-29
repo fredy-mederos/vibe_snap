@@ -32,11 +32,8 @@ public enum L10n {
         case tilingOpen = "tiling.open"
 
         case howItWorks = "menu.howItWorks"
-        case helpSides = "help.sides"
-        case helpTop = "help.top"
-        case helpCorners = "help.corners"
+        case helpDrag = "help.drag"
         case helpWidth = "help.width"
-        case helpAttach = "help.attach"
 
         case gap = "menu.gap"
         case gapNone = "menu.gap.none"

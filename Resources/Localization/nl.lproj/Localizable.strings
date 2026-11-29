@@ -15,11 +15,8 @@
 "tiling.off" = "Uit";
 "tiling.open" = "Open %@…";
 "menu.howItWorks" = "Zo werkt het";
-"help.sides" = "Sleep een venster aan de titelbalk naar de linker- of rechterrand: het klikt vast aan die kant";
-"help.top" = "Sleep het naar de bovenrand: het klikt vast in het midden";
-"help.corners" = "Sleep het naar een hoek: het neemt de bovenste of onderste helft in";
-"help.width" = "Beweeg de muis opzij voordat je loslaat om de breedte te wijzigen";
-"help.attach" = "Het sluit aan op vensters die er al staan";
+"help.drag" = "Sleep een venster naar een rand of hoek om het vast te zetten";
+"help.width" = "Beweeg opzij voordat je loslaat om de breedte te wijzigen";
 "menu.gap" = "Ruimte tussen vensters";
 "menu.gap.none" = "Geen";
 "menu.gap.points" = "%d pt";

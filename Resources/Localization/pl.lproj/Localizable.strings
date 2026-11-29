@@ -15,11 +15,8 @@
 "tiling.off" = "Wyłączone";
 "tiling.open" = "Otwórz %@…";
 "menu.howItWorks" = "Jak to działa";
-"help.sides" = "Przeciągnij okno za pasek tytułu do lewej lub prawej krawędzi: dopasuje się do tej strony";
-"help.top" = "Przeciągnij je do górnej krawędzi: dopasuje się do środka";
-"help.corners" = "Przeciągnij je do rogu: zajmie górną lub dolną połowę";
-"help.width" = "Zanim puścisz, przesuń mysz w bok, aby zmienić szerokość";
-"help.attach" = "Dopasowuje się do okien, które już są ułożone";
+"help.drag" = "Przeciągnij okno do krawędzi lub rogu, aby je dopasować";
+"help.width" = "Zanim puścisz, przesuń w bok, aby zmienić szerokość";
 "menu.gap" = "Odstęp między oknami";
 "menu.gap.none" = "Brak";
 "menu.gap.points" = "%d pt";

@@ -15,11 +15,8 @@
 "tiling.off" = "Kapalı";
 "tiling.open" = "%@ Ayarlarını Aç…";
 "menu.howItWorks" = "Nasıl Çalışır";
-"help.sides" = "Bir pencereyi başlık çubuğundan sol veya sağ kenara sürükleyin: o tarafa yerleşir";
-"help.top" = "Üst kenara sürükleyin: ortaya yerleşir";
-"help.corners" = "Bir köşeye sürükleyin: üst veya alt yarıyı kaplar";
-"help.width" = "Bırakmadan önce genişliği değiştirmek için fareyi yana hareket ettirin";
-"help.attach" = "Önceden yerleştirilmiş pencerelere yapışır";
+"help.drag" = "Yerleştirmek için bir pencereyi kenara veya köşeye sürükleyin";
+"help.width" = "Bırakmadan önce genişliği değiştirmek için yana kaydırın";
 "menu.gap" = "Pencereler Arası Boşluk";
 "menu.gap.none" = "Yok";
 "menu.gap.points" = "%d pt";

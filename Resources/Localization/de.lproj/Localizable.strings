@@ -15,11 +15,8 @@
 "tiling.off" = "Aus";
 "tiling.open" = "%@ öffnen …";
 "menu.howItWorks" = "So funktioniert es";
-"help.sides" = "Zieh ein Fenster an der Titelleiste an den linken oder rechten Rand: Es rastet an dieser Seite ein";
-"help.top" = "Zieh es an den oberen Rand: Es rastet in der Mitte ein";
-"help.corners" = "Zieh es in eine Ecke: Es nimmt die obere oder untere Hälfte ein";
-"help.width" = "Beweg die Maus vor dem Loslassen zur Seite, um die Breite zu ändern";
-"help.attach" = "Es dockt an Fenster an, die schon platziert sind";
+"help.drag" = "Zieh ein Fenster an einen Rand oder in eine Ecke, damit es einrastet";
+"help.width" = "Beweg es vor dem Loslassen zur Seite, um die Breite zu ändern";
 "menu.gap" = "Abstand zwischen Fenstern";
 "menu.gap.none" = "Kein Abstand";
 "menu.gap.points" = "%d pt";

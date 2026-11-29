@@ -105,17 +105,14 @@ final class DotView: NSView {
     }
 }
 
-/// How to use it, in a few lines with a symbol each, under a tiny picture of the three columns.
+/// How to use it, in two short lines with a symbol each, under a tiny picture of the three columns.
 @MainActor
 public final class MenuHelpView: NSView {
     public init() {
         super.init(frame: NSRect(x: 0, y: 0, width: MenuMetrics.width, height: 10))
         let rows: [(String, String)] = [
-            ("arrow.left.and.right", L10n.text(.helpSides)),
-            ("arrow.up", L10n.text(.helpTop)),
-            ("square.split.1x2", L10n.text(.helpCorners)),
-            ("arrow.left.and.right.square", L10n.text(.helpWidth)),
-            ("link", L10n.text(.helpAttach)),
+            ("macwindow", L10n.text(.helpDrag)),
+            ("arrow.left.and.right", L10n.text(.helpWidth)),
         ]
         let lines = rows.map { symbol, text in Self.row(symbol: symbol, text: text) }
         let stack = NSStackView(views: [ColumnsPicture()] + lines)

@@ -15,11 +15,8 @@
 "tiling.off" = "끔";
 "tiling.open" = "%@ 열기…";
 "menu.howItWorks" = "사용 방법";
-"help.sides" = "윈도우의 제목 막대를 왼쪽 또는 오른쪽 가장자리로 드래그: 그쪽에 배치됩니다";
-"help.top" = "위쪽 가장자리로 드래그: 가운데에 배치됩니다";
-"help.corners" = "모서리로 드래그: 위쪽 또는 아래쪽 절반을 차지합니다";
-"help.width" = "놓기 전에 마우스를 옆으로 움직이면 너비가 바뀝니다";
-"help.attach" = "이미 배치된 윈도우에 붙습니다";
+"help.drag" = "윈도우를 가장자리나 모서리로 드래그해 배치";
+"help.width" = "놓기 전에 옆으로 움직이면 너비가 바뀝니다";
 "menu.gap" = "윈도우 간 여백";
 "menu.gap.none" = "없음";
 "menu.gap.points" = "%dpt";

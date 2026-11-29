@@ -15,11 +15,8 @@
 "tiling.off" = "Off";
 "tiling.open" = "Open %@…";
 "menu.howItWorks" = "How It Works";
-"help.sides" = "Drag a window by its title bar to the left or right edge: it snaps to that side";
-"help.top" = "Drag it to the top edge: it snaps to the center";
-"help.corners" = "Drag it to a corner: it takes the top or bottom half";
-"help.width" = "Before letting go, move the mouse sideways to change the width";
-"help.attach" = "It attaches to windows already placed";
+"help.drag" = "Drag a window to an edge or corner to snap it";
+"help.width" = "Before letting go, move sideways to change its width";
 "menu.gap" = "Space Between Windows";
 "menu.gap.none" = "None";
 "menu.gap.points" = "%d pt";
