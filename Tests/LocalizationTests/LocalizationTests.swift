@@ -64,6 +64,12 @@ private func placeholders(_ text: String) -> [String] {
     @Test func missingLanguageIsRefused() {
         #expect(!L10n.use(language: "xx", from: folder))
     }
+
+    @Test func aRegionalLanguageUsesItsBaseLanguage() {
+        #expect(L10n.use(language: "es-US", from: folder))
+        defer { L10n.bundle = .main; L10n.overriddenLanguage = nil }
+        #expect(L10n.text(.tilingOff) == "Desactivado")
+    }
 }
 
 @Suite struct SystemSettingsWordingTests {

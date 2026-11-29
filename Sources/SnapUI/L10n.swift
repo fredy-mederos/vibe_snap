@@ -80,7 +80,10 @@ public enum L10n {
     /// uses that language (snap-lab's `--lang`). False when there's no such language.
     @discardableResult
     public static func use(language: String, from folder: URL) -> Bool {
-        guard let bundle = Bundle(url: folder.appendingPathComponent("\(language).lproj")) else { return false }
+        // "es-US" uses "es" when there's no "es-US" folder, as macOS would.
+        let candidates = [language, String(language.prefix { $0 != "-" })]
+        guard let bundle = candidates.lazy.compactMap({ Bundle(url: folder.appendingPathComponent("\($0).lproj")) })
+            .first else { return false }
         self.bundle = bundle
         overriddenLanguage = language
         return true
