@@ -61,6 +61,7 @@ public final class SnapPreviewOverlay: SnapPreviewing {
 public final class SnapPreviewView: NSView {
     private let label = NSTextField(labelWithString: "")
     private let detail = NSTextField(labelWithString: "")
+    private let stack = NSStackView()
 
     public override init(frame: NSRect = .zero) {
         super.init(frame: frame)
@@ -68,7 +69,7 @@ public final class SnapPreviewView: NSView {
 
         label.font = .systemFont(ofSize: 34, weight: .semibold)
         detail.font = .monospacedDigitSystemFont(ofSize: 15, weight: .medium)
-        let stack = NSStackView(views: [label, detail])
+        stack.setViews([label, detail], in: .center)
         stack.orientation = .vertical
         stack.alignment = .centerX
         stack.spacing = 4
@@ -109,6 +110,16 @@ public final class SnapPreviewView: NSView {
         accent.withAlphaComponent(0.85).setStroke()
         shape.lineWidth = lineWidth
         shape.stroke()
+
+        // A pill behind the width, so it reads over whatever is under the preview.
+        let pill = stack.frame.insetBy(dx: -22, dy: -12)
+        NSColor.windowBackgroundColor.withAlphaComponent(0.88).setFill()
+        NSBezierPath(roundedRect: pill, xRadius: 14, yRadius: 14).fill()
+    }
+
+    public override func layout() {
+        super.layout()
+        needsDisplay = true
     }
 
     /// The view drawn into an image, for checking how a preview looks without showing it (magnet-lab).
