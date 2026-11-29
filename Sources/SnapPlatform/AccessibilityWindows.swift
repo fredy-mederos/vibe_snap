@@ -84,8 +84,16 @@ public final class ServerWindow: MovableWindow {
 
 /// Finds the window under a point from the window server's list, front to back: the first normal window (layer 0)
 /// of another app that covers the point. Reading that list asks no app anything, so a click costs nothing.
+///
+/// A press on Stage Manager's strip finds nothing: its thumbnails (and the shrunken windows behind them) belong to
+/// Stage Manager, which moves them itself when one is dragged onto the desktop. Vibe Snap stays out of that drag.
 @MainActor
 public struct WindowServerLocator: WindowLocating {
+    /// Stage Manager's process draws the strip's thumbnails.
+    static let stageManagerBundleID = "com.apple.WindowManager"
+    /// Stage Manager windows at least this big aren't thumbnails, so they don't stop a press.
+    static let thumbnailLimit = CGSize(width: 500, height: 500)
+
     public init() {}
 
     public func window(at point: CGPoint) -> MovableWindow? {
@@ -94,18 +102,52 @@ public struct WindowServerLocator: WindowLocating {
 
     public func serverWindow(at point: CGPoint) -> ServerWindow? {
         let coordinates = Screens.coordinates
-        let quartzPoint = coordinates.flipped(point)
-        let ownPID = getpid()
         let options: CGWindowListOption = [.optionOnScreenOnly, .excludeDesktopElements]
         guard let list = CGWindowListCopyWindowInfo(options, kCGNullWindowID) as? [[String: Any]] else { return nil }
-        for info in list {
-            guard (info[kCGWindowLayer as String] as? Int) == 0,
-                  (info[kCGWindowAlpha as String] as? Double ?? 1) > 0,
-                  let pid = info[kCGWindowOwnerPID as String] as? pid_t, pid != ownPID,
-                  let number = info[kCGWindowNumber as String] as? CGWindowID,
+        let entries = list.compactMap(Entry.init)
+        let stageManager = NSRunningApplication.runningApplications(withBundleIdentifier: Self.stageManagerBundleID)
+            .first?.processIdentifier
+        guard let hit = Self.pick(entries, at: coordinates.flipped(point), ownPID: getpid(),
+                                  stageManagerPID: stageManager) else { return nil }
+        return ServerWindow(windowID: hit.number, pid: hit.pid, frame: coordinates.flipped(hit.bounds))
+    }
+
+    /// One window in the window server's list, in Quartz coordinates.
+    struct Entry: Equatable {
+        var number: CGWindowID
+        var pid: pid_t
+        var layer: Int
+        var bounds: CGRect
+        var alpha: Double = 1
+
+        init(number: CGWindowID, pid: pid_t, layer: Int, bounds: CGRect, alpha: Double = 1) {
+            self.number = number
+            self.pid = pid
+            self.layer = layer
+            self.bounds = bounds
+            self.alpha = alpha
+        }
+
+        init?(_ info: [String: Any]) {
+            guard let number = info[kCGWindowNumber as String] as? CGWindowID,
+                  let pid = info[kCGWindowOwnerPID as String] as? pid_t,
                   let bounds = info[kCGWindowBounds as String] as? NSDictionary,
-                  let quartz = CGRect(dictionaryRepresentation: bounds), quartz.contains(quartzPoint) else { continue }
-            return ServerWindow(windowID: number, pid: pid, frame: coordinates.flipped(quartz))
+                  let quartz = CGRect(dictionaryRepresentation: bounds) else { return nil }
+            self.init(number: number, pid: pid, layer: info[kCGWindowLayer as String] as? Int ?? 0, bounds: quartz,
+                      alpha: info[kCGWindowAlpha as String] as? Double ?? 1)
+        }
+    }
+
+    /// The window a press at `point` lands on, from `entries` front to back: nil on a Stage Manager thumbnail,
+    /// else the frontmost visible normal window of another app.
+    static func pick(_ entries: [Entry], at point: CGPoint, ownPID: pid_t, stageManagerPID: pid_t?) -> Entry? {
+        for entry in entries where entry.alpha > 0 && entry.bounds.contains(point) {
+            if entry.pid == stageManagerPID {
+                // A thumbnail stops the press; anything else of Stage Manager's is never a window to snap.
+                if entry.bounds.width < thumbnailLimit.width, entry.bounds.height < thumbnailLimit.height { return nil }
+                continue
+            }
+            if entry.layer == 0, entry.pid != ownPID { return entry }
         }
         return nil
     }

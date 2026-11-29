@@ -32,5 +32,7 @@ let package = Package(
         .testTarget(name: "UpdateCheckTests", dependencies: ["UpdateCheck"]),
         // Every language has every key, with the same placeholders; System Settings' labels are found.
         .testTarget(name: "LocalizationTests", dependencies: ["SnapUI", "SnapPlatform", "SnapApplication"]),
+        // How a press finds its window in the window server's list (no system access needed).
+        .testTarget(name: "SnapPlatformTests", dependencies: ["SnapPlatform"]),
     ]
 )

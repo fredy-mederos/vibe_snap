@@ -76,6 +76,12 @@ public final class EventTapPointerFence: PointerFencing {
         if let minX, event.location.x < minX {
             event.location = CGPoint(x: minX, y: event.location.y)
         }
+        // The button is up: the drag is over, so the fence goes down here too, even if Vibe Snap never hears of
+        // the release. Nothing after it is held.
+        if type == .leftMouseUp {
+            minX = nil
+            if let tap { CGEvent.tapEnable(tap: tap, enable: false) }
+        }
         return Unmanaged.passUnretained(event)
     }
 }

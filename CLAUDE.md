@@ -112,7 +112,9 @@ Stage Manager: a window held over its strip (down the left side) for about a sec
 it's let go. So while the left column's preview shows and Stage Manager is on, `EventTapPointerFence` (an active
 session event tap) holds the pointer just right of the strip (`StageManagerStripReader`: the widest thumbnail +
 24 pt, at least 260 pt). The width still follows the mouse: `deltaX` reports its movement either way. Synthetic
-drags (snap-lab drag) never set off Stage Manager's strip, so that part can only be checked by hand.
+drags (snap-lab drag) never set off Stage Manager's strip, so that part can only be checked by hand. A press on the strip itself (a
+thumbnail being dragged onto the desktop) finds no window (`WindowServerLocator.pick`): Stage Manager moves those
+itself, and Vibe Snap stays out of it. The tap also drops the fence on any button release, in case the app never hears it.
 
 ## Releases
 
