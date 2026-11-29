@@ -31,9 +31,18 @@ public final class SnapPreviewView: NSView {
     required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
 
     public func update(for target: SnapTarget) {
-        label.stringValue = target.widthLabel
+        label.stringValue = Self.text(for: target.width)
         let size = "\(Int(target.frame.width)) × \(Int(target.frame.height))"
-        detail.stringValue = target.isAttached ? size + " · attached" : size
+        detail.stringValue = target.isAttached ? size + " · " + L10n.text(.attached) : size
+    }
+
+    /// "1/3" stays a fraction in every language; the full width and the fit are words.
+    static func text(for width: WidthName) -> String {
+        switch width {
+        case let .fraction(numerator, denominator): "\(numerator)/\(denominator)"
+        case .full: L10n.text(.widthFull)
+        case .fit: L10n.text(.widthFit)
+        }
     }
 
     public override func viewDidChangeEffectiveAppearance() {

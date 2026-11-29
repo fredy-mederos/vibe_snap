@@ -11,6 +11,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
     private let snapping: SnappingService
     private let loginItem: LoginItemControlling
     private let systemTiling: SystemTilingSetting
+    private let settingsWording: SystemSettingsWording
     private let updater: AppUpdater
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
     private let menu = NSMenu()
@@ -23,10 +24,11 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
     private let help = MenuHelpView()
 
     init(snapping: SnappingService, loginItem: LoginItemControlling, systemTiling: SystemTilingSetting,
-         updater: AppUpdater) {
+         settingsWording: SystemSettingsWording, updater: AppUpdater) {
         self.snapping = snapping
         self.loginItem = loginItem
         self.systemTiling = systemTiling
+        self.settingsWording = settingsWording
         self.updater = updater
         super.init()
         menu.delegate = self
@@ -42,10 +44,10 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         if button.image == nil { button.image = MenuBarIcon.make() }
         button.appearsDisabled = !snapping.isActive
         var tips = [BuildInfo.name]
-        if !snapping.isEnabled { tips.append("Snapping is off") } else if !snapping.hasPermission {
-            tips.append("Needs Accessibility access")
+        if !snapping.isEnabled { tips.append(L10n.text(.statusOff)) } else if !snapping.hasPermission {
+            tips.append(L10n.text(.tooltipNeedsPermission))
         }
-        if let release = updater.available { tips.append("Update available: \(release.version)") }
+        if let release = updater.available { tips.append(L10n.text(.tooltipUpdate, release.version)) }
         button.toolTip = tips.joined(separator: " · ")
     }
 
@@ -59,41 +61,59 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         header.update(status: status, isEnabled: snapping.isEnabled)
         menu.addItem(viewItem(header))
 
-        var warnings: [NSMenuItem] = []
         if snapping.isEnabled && !snapping.hasPermission {
-            warnings.append(item("Allow Accessibility Access…", #selector(openAccessibility), symbol: "lock.shield",
-                                 subtitle: "Needed to move other apps' windows", tint: .systemOrange))
-        }
-        if snapping.isEnabled && systemTiling.isEdgeTilingOn {
-            warnings.append(item("Turn Off macOS Edge Tiling…", #selector(openTilingSettings),
-                                 symbol: "exclamationmark.triangle", subtitle: "macOS tiles at the edges too, and they clash",
-                                 tint: .systemOrange))
-        }
-        if !warnings.isEmpty {
             menu.addItem(.separator())
-            warnings.forEach(menu.addItem)
+            menu.addItem(item(L10n.text(.allowAccessibility), #selector(openAccessibility), symbol: "lock.shield",
+                              subtitle: L10n.text(.allowAccessibilitySubtitle), tint: .systemOrange))
+        }
+        let tiling = systemTiling.states
+        if snapping.isEnabled && tiling.contains(where: \.isOn) {
+            menu.addItem(.separator())
+            menu.addItem(.sectionHeader(title: L10n.text(.tilingHeader)))
+            menu.addItem(viewItem(TilingGuideView(guide: .make(states: tiling, wording: settingsWording))))
+            menu.addItem(item(L10n.text(.tilingOpen, settingsWording.paneName), #selector(openTilingSettings),
+                              symbol: "gearshape", tint: .systemOrange))
         }
 
         menu.addItem(.separator())
-        menu.addItem(.sectionHeader(title: "How It Works"))
+        menu.addItem(.sectionHeader(title: L10n.text(.howItWorks)))
         menu.addItem(viewItem(help))
 
         menu.addItem(.separator())
-        let login = item("Open at Login", #selector(toggleLoginItem), symbol: "power")
+        let login = item(L10n.text(.openAtLogin), #selector(toggleLoginItem), symbol: "power")
         login.state = loginItem.isEnabled ? .on : .off
         login.isEnabled = loginItem.isAvailable
         menu.addItem(login)
         menu.addItem(updatesItem())
 
         menu.addItem(.separator())
-        let version = item("Version \(BuildInfo.version)", #selector(copyVersion), symbol: "info.circle",
-                           subtitle: "Build \(BuildInfo.buildDescription) · click to copy")
-        version.toolTip = "Copy “\(BuildInfo.summary)”"
+        let version = item(L10n.text(.version, BuildInfo.version), #selector(copyVersion), symbol: "info.circle",
+                           subtitle: L10n.text(.versionSubtitle, BuildInfo.buildDescription))
+        version.toolTip = L10n.text(.versionTooltip, BuildInfo.summary)
         menu.addItem(version)
-        let quit = item("Quit \(BuildInfo.name)", #selector(NSApplication.terminate(_:)), key: "q",
+        let quit = item(L10n.text(.quit, BuildInfo.name), #selector(NSApplication.terminate(_:)), key: "q",
                         symbol: "rectangle.portrait.and.arrow.right")
         quit.target = NSApp
         menu.addItem(quit)
+    }
+
+    /// The menu as it would open now, one line per item (title, subtitle, or the kind of custom row), for checking
+    /// the real app's words from a script (`-DumpMenu`).
+    func describeMenu() -> String {
+        menuNeedsUpdate(menu)
+        return menu.items.map { item in
+            if item.isSeparatorItem { return "———" }
+            if let view = item.view { return "[\(type(of: view))]" + Self.texts(in: view).map { " \($0)" }.joined() }
+            var line = item.title
+            if #available(macOS 14.4, *), let subtitle = item.subtitle { line += " — \(subtitle)" }
+            if item.state == .on { line = "✓ " + line }
+            return line
+        }.joined(separator: "\n")
+    }
+
+    private static func texts(in view: NSView) -> [String] {
+        let own = (view as? NSTextField).map { [$0.stringValue] } ?? []
+        return own + view.subviews.flatMap(texts)
     }
 
     private var status: SnappingStatus {
@@ -103,10 +123,11 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
 
     private func updatesItem() -> NSMenuItem {
         if let release = updater.available {
-            return item("Update Available: \(release.version)…", #selector(downloadUpdate), symbol: "arrow.down.circle.fill",
-                        subtitle: "You have \(BuildInfo.version)", tint: .systemGreen)
+            return item(L10n.text(.updateAvailable, release.version), #selector(downloadUpdate),
+                        symbol: "arrow.down.circle.fill", subtitle: L10n.text(.updateAvailableSubtitle, BuildInfo.version),
+                        tint: .systemGreen)
         }
-        let checking = item(updater.isChecking ? "Checking for Updates…" : "Check for Updates…", #selector(checkForUpdates),
+        let checking = item(L10n.text(updater.isChecking ? .checkingForUpdates : .checkForUpdates), #selector(checkForUpdates),
                             symbol: "arrow.triangle.2.circlepath")
         checking.isEnabled = !updater.isChecking
         return checking
@@ -126,7 +147,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         do {
             try loginItem.setEnabled(!loginItem.isEnabled)
         } catch {
-            alert("Couldn't change Open at Login", error.localizedDescription)
+            alert(L10n.text(.loginFailed), error.localizedDescription)
         }
     }
 
@@ -136,9 +157,9 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
             if let release = updater.available {
                 offer(release)
             } else if let failure = updater.failure {
-                alert("Couldn't check for updates", failure)
+                alert(L10n.text(.checkFailed), failure)
             } else {
-                alert("You're up to date", "\(BuildInfo.name) \(BuildInfo.version) is the newest version.")
+                alert(L10n.text(.upToDateTitle), L10n.text(.upToDateMessage, BuildInfo.name, BuildInfo.version))
             }
         }
     }
@@ -156,12 +177,11 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
 
     private func offer(_ release: Release) {
         let alert = NSAlert()
-        alert.messageText = "\(BuildInfo.name) \(release.version) is available"
-        alert.informativeText = "You have \(BuildInfo.version). Download the new version, quit this one and drag the "
-            + "new one into Applications."
-        alert.addButton(withTitle: "Download")
-        alert.addButton(withTitle: "Release Notes")
-        alert.addButton(withTitle: "Later")
+        alert.messageText = L10n.text(.updateTitle, BuildInfo.name, release.version)
+        alert.informativeText = L10n.text(.updateMessage, BuildInfo.version)
+        alert.addButton(withTitle: L10n.text(.updateDownload))
+        alert.addButton(withTitle: L10n.text(.updateNotes))
+        alert.addButton(withTitle: L10n.text(.updateLater))
         NSApp.activate()
         switch alert.runModal() {
         case .alertFirstButtonReturn: updater.download(release)

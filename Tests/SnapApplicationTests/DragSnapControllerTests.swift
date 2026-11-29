@@ -94,7 +94,7 @@ final class FakePreview: SnapPreviewing {
         let controller = makeController()
         drag(controller, from: CGPoint(x: 1200, y: 990), to: CGPoint(x: 0, y: 990))
         for _ in 0..<4 { controller.handle(.dragged(CGPoint(x: 0, y: 990), deltaX: -35)) }
-        #expect(controller.target?.widthLabel == "1/6")
+        #expect(controller.target?.width.description == "1/6")
         controller.handle(.up(CGPoint(x: 0, y: 990)))
         #expect(window.applied.last?.width == 573)
     }

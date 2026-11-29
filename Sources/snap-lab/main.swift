@@ -2,6 +2,7 @@ import AppKit
 import SnapApplication
 import SnapDomain
 import SnapPlatform
+import SnapUI
 
 // snap-lab: tools for working on Vibe Snap without clicking around by hand. See `snap-lab help`.
 
@@ -26,8 +27,12 @@ snap-lab: tools for developing Vibe Snap
       into a PNG, without showing anything on screen.
   snap-lab show ZONE [SPAN] [--seconds N]
       Shows the real preview panel on the main display for a few seconds.
-  snap-lab menu [--status on|off|permission] [--dark] [--out FILE.png]
-      Draws the menu's custom rows (the header with the switch, How It Works) into a PNG. Run from the repo root.
+  snap-lab menu [--status on|off|permission] [--tiling now|on|off] [--dark] [--out FILE.png]
+      Draws the menu's custom rows (the header with the switch, what to turn off in macOS, How It Works) into a
+      PNG. --tiling: this Mac's tiling settings (default), or all on or all off. Run from the repo root.
+  snap-lab tiling
+      macOS's tiling settings that clash with snapping, whether each is on, and where System Settings has them,
+      in its own words.
   snap-lab trust
       Whether this process may use Accessibility and post events (the windows and drag commands need it).
   snap-lab window-at X,Y
@@ -36,12 +41,20 @@ snap-lab: tools for developing Vibe Snap
       Opens a plain window to drag, and prints its frame whenever it moves or resizes.
   snap-lab drag --from X,Y --to X,Y [--push DX] [--steps N]
       Drags with synthetic mouse events (press, move, push sideways at the end, release), as a person would.
+
+  Every command takes --lang LANGUAGE (es, de, ja, pt-BR…): the app's words and System Settings' labels in that
+  language instead of this Mac's, from Resources/Localization (run from the repo root).
 """
 
 @MainActor
 func run(_ arguments: [String]) -> Int32 {
     guard let command = arguments.first else { print(usage); return 0 }
     let options = Options(Array(arguments.dropFirst()))
+    if let language = options.string("lang"),
+       !L10n.use(language: language, from: URL(fileURLWithPath: "Resources/Localization")) {
+        print("No Resources/Localization/\(language).lproj (run from the repo root).")
+        return 2
+    }
     switch command {
     case "displays": return Lab.displays()
     case "zones": return Lab.zones(display: options.display())
@@ -50,6 +63,7 @@ func run(_ arguments: [String]) -> Int32 {
     case "preview": return Lab.preview(options)
     case "show": return Lab.show(options)
     case "menu": return Lab.menu(options)
+    case "tiling": return Lab.tiling(options)
     case "trust": return Lab.trust()
     case "window-at": return Lab.windowAt(options.rest.first.flatMap(Options.point))
     case "test-window": return Lab.testWindow(options)

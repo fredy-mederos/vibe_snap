@@ -25,6 +25,15 @@ to the full width) and left narrower. The preview shows the width as a fraction.
 the edge, or press Escape, to drop the preview.
 
 The menu bar icon (a wide screen with its middle column filled) turns snapping on and off, opens the app at login and checks for updates.
+It speaks 21 languages and follows your Mac's.
+
+macOS has window tiling of its own that fights with snapping: it also moves windows dragged to an edge. While any of
+it is on, the menu lists each switch to turn off, one by one, in the exact words System Settings uses in your
+language, and whether it's still on. In English they are, in System Settings → Desktop & Dock:
+
+- Windows: "Drag windows to left or right edge of screen to tile"
+- Windows: "Drag windows to menu bar to fill screen"
+- Mission Control: "Drag windows to top of screen to enter Mission Control"
 
 ## Download
 

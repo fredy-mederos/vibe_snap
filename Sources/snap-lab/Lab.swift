@@ -28,7 +28,7 @@ enum Lab {
                 for span in rules.minSpan...rules.maxSpan(for: column) {
                     let target = layout.target(zone: zone, span: span, displayIndex: 0, display: display)
                     let mark = span == rules.startSpan ? "  ← start" : ""
-                    print("  \(target.widthLabel.padding(toLength: 10, withPad: " ", startingAt: 0)) \(target.frame.text)\(mark)")
+                    print("  \(target.width.description.padding(toLength: 10, withPad: " ", startingAt: 0)) \(target.frame.text)\(mark)")
                 }
             }
         }
@@ -46,7 +46,7 @@ enum Lab {
             let plan = ColumnPlan(column: column, display: display, displayIndex: 0, neighbors: neighbors)
             let start = plan.target(widthIndex: plan.startIndex, band: .full)
             print("\(column): attaches to left edge \(neighbors.leftEdge.map { "\(Int($0))" } ?? "–"), right edge "
-                + "\(neighbors.rightEdge.map { "\(Int($0))" } ?? "–"); starts at \(start.widthLabel)"
+                + "\(neighbors.rightEdge.map { "\(Int($0))" } ?? "–"); starts at \(start.width)"
                 + "\(start.isAttached ? " attached" : "") \(start.frame.text)")
         }
         return 0
@@ -80,7 +80,7 @@ enum Lab {
 
     final class PrintingPreview: SnapPreviewing {
         func show(_ target: SnapTarget) {
-            print("    preview \(target.zone) \(target.widthLabel)\(target.isAttached ? " attached" : "") → \(target.frame.text)")
+            print("    preview \(target.zone) \(target.width)\(target.isAttached ? " attached" : "") → \(target.frame.text)")
         }
         func hide() { print("    preview hidden") }
     }
@@ -148,7 +148,7 @@ enum Lab {
             default:
                 return fail("one of at:, move:, push:, edge:, esc, drop")
             }
-            print("  pointer \(pointer.text)  \(controller.target.map { "\($0.zone) \($0.widthLabel)" } ?? "no preview")")
+            print("  pointer \(pointer.text)  \(controller.target.map { "\($0.zone) \($0.width)" } ?? "no preview")")
         }
         controller.handle(.up(pointer))
         print("released: window \(window.current.text)")
@@ -181,7 +181,7 @@ enum Lab {
             print("Couldn't write \(path): \(error.localizedDescription)")
             return 1
         }
-        print("\(zone) \(target.widthLabel) \(target.frame.text) → \(path)")
+        print("\(zone) \(target.width) \(target.frame.text) → \(path)")
         return 0
     }
 
@@ -193,7 +193,7 @@ enum Lab {
         let target = SnapLayout().target(zone: zone, span: span, displayIndex: 0, display: display)
         let overlay = SnapPreviewOverlay()
         overlay.show(target)
-        print("Showing \(zone) \(target.widthLabel) at \(target.frame.text)")
+        print("Showing \(zone) \(target.width) at \(target.frame.text)")
         RunLoop.main.run(until: Date(timeIntervalSinceNow: options.double("seconds") ?? 4))
         overlay.hide()
         return 0
@@ -217,8 +217,19 @@ enum Lab {
         }
         let header = MenuHeaderView(title: "Vibe Snap", icon: icon) { _ in }
         header.update(status: status, isEnabled: status != .off)
+        let states: [MacTilingState] = switch options.string("tiling") {
+        case "on": MacTilingOption.allCases.map { MacTilingState(option: $0, isOn: true) }
+        case "off": []
+        default: MacTilingSettings().states
+        }
+        var rows: [NSView] = [header]
+        if states.contains(where: \.isOn) {
+            rows.append(sectionTitle(L10n.text(.tilingHeader)))
+            rows.append(TilingGuideView(guide: TilingGuide.make(states: states, wording: wording(options))))
+        }
+        rows += [sectionTitle(L10n.text(.howItWorks)), MenuHelpView()]
         let appearance = NSAppearance(named: options.flag("dark") ? .darkAqua : .aqua)
-        guard let data = MenuSnapshot.png(of: [header, MenuHelpView()], appearance: appearance) else {
+        guard let data = MenuSnapshot.png(of: rows, appearance: appearance) else {
             print("Couldn't draw the menu rows")
             return 1
         }
@@ -227,8 +238,40 @@ enum Lab {
             print("Couldn't write \(path): \(error.localizedDescription)")
             return 1
         }
-        print("Menu header and help → \(path)")
+        print("Menu rows → \(path)")
         return 0
+    }
+
+    static func tiling(_ options: Options) -> Int32 {
+        let states = MacTilingSettings().states
+        guard !states.isEmpty else {
+            print("This macOS has no window tiling (it came in macOS 15), so nothing clashes.")
+            return 0
+        }
+        let guide = TilingGuide.make(states: states, wording: wording(options))
+        for group in guide.groups {
+            print(group.path.joined(separator: " › "))
+            for item in group.items { print("  [\(item.isOn ? "on " : "off")] \(item.name)") }
+        }
+        print(states.contains(where: \.isOn) ? "Something clashes: the menu shows these." : "Nothing clashes.")
+        return 0
+    }
+
+    /// System Settings' words in --lang's language, or this Mac's.
+    private static func wording(_ options: Options) -> SystemSettingsTexts {
+        options.string("lang").map { SystemSettingsTexts(preferredLanguages: [$0]) } ?? SystemSettingsTexts()
+    }
+
+    /// A menu section title, as NSMenuItem.sectionHeader draws it.
+    private static func sectionTitle(_ text: String) -> NSView {
+        let label = NSTextField(labelWithString: text)
+        label.font = .systemFont(ofSize: 11, weight: .semibold)
+        label.textColor = .secondaryLabelColor
+        label.sizeToFit()
+        let view = NSView(frame: NSRect(x: 0, y: 0, width: MenuMetrics.width, height: label.frame.height + 2))
+        label.frame.origin = CGPoint(x: MenuMetrics.inset, y: 1)
+        view.addSubview(label)
+        return view
     }
 
     // MARK: Accessibility

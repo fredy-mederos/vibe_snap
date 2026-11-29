@@ -21,6 +21,8 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN_DIR/VibeSnap" "$APP/Contents/MacOS/VibeSnap"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
 cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"   # regenerate with: swift scripts/make-icon.swift
+# The app's words, one folder per language (Resources/Localization/<language>.lproj/Localizable.strings).
+cp -R Resources/Localization/*.lproj "$APP/Contents/Resources/"
 
 # Stamp the build: build number = commit count, plus the commit ("+" when built with uncommitted changes) and
 # build date (shown in the menu's version line).

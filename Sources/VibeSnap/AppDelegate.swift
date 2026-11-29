@@ -19,7 +19,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         snapping = SnappingService(events: GlobalPointerEvents(), controller: controller, permission: permission,
                                    preferences: UserDefaultsPreferences())
         menu = StatusMenuController(snapping: snapping, loginItem: MainAppLoginItem(),
-                                    systemTiling: WindowManagerTilingSetting(), updater: updater)
+                                    systemTiling: MacTilingSettings(),
+                                    settingsWording: SystemSettingsTexts(), updater: updater)
+        if DebugLaunchOptions.dumpMenuIfAsked(menu) { return }
 
         if snapping.isEnabled && !snapping.hasPermission { snapping.requestPermission() }
         snapping.refresh()

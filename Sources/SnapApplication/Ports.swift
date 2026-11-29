@@ -71,15 +71,6 @@ public protocol PreferencesStoring: AnyObject {
     var isSnappingEnabled: Bool { get set }
 }
 
-/// macOS's own edge tiling (Desktop & Dock → "Drag windows to screen edges to tile"), which fights with snapping:
-/// both show a preview and both move the window on release.
-@MainActor
-public protocol SystemTilingSetting {
-    var isEdgeTilingOn: Bool { get }
-    /// Opens the settings where the person can turn it off.
-    func openSettings()
-}
-
 /// The other windows on screen, so a snapped window can attach to the ones already placed.
 @MainActor
 public protocol WindowListing {

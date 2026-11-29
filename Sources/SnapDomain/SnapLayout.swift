@@ -6,17 +6,16 @@ public struct SnapTarget: Equatable, Sendable {
     /// The window's frame, in Cocoa's global coordinates.
     public var frame: CGRect
     public var displayIndex: Int
-    /// The width as a fraction of the display ("1/3", "5/12", "Full width"), or "Fit" when it fills the space up
-    /// to a neighbor and that's no grid width.
-    public var widthLabel: String
+    /// The width as a fraction of the display, the full width, or the width that fits against a neighbor.
+    public var width: WidthName
     /// It touches a window that was already there.
     public var isAttached: Bool
 
-    public init(zone: Zone, frame: CGRect, displayIndex: Int, widthLabel: String, isAttached: Bool = false) {
+    public init(zone: Zone, frame: CGRect, displayIndex: Int, width: WidthName, isAttached: Bool = false) {
         self.zone = zone
         self.frame = frame
         self.displayIndex = displayIndex
-        self.widthLabel = widthLabel
+        self.width = width
         self.isAttached = isAttached
     }
 }
@@ -26,7 +25,7 @@ public struct SnapTarget: Equatable, Sendable {
 public struct ColumnPlan: Equatable, Sendable {
     public struct Width: Equatable, Sendable {
         public var points: CGFloat
-        public var label: String
+        public var name: WidthName
         /// Fills the space up to a neighbor.
         public var fits: Bool
     }
@@ -49,9 +48,9 @@ public struct ColumnPlan: Equatable, Sendable {
         let visible = display.visibleFrame
         var widths = (rules.minSpan...rules.maxSpan(for: column)).map { span in
             Width(points: (visible.width * CGFloat(span) / CGFloat(rules.gridColumns)).rounded(),
-                  label: Self.label(span: span, of: rules.gridColumns), fits: false)
+                  name: WidthName(span: span, of: rules.gridColumns), fits: false)
         }
-        var startIndex = widths.firstIndex { $0.label == Self.label(span: rules.startSpan, of: rules.gridColumns) } ?? 0
+        var startIndex = widths.firstIndex { $0.name == WidthName(span: rules.startSpan, of: rules.gridColumns) } ?? 0
 
         if let fit = neighbors.fittingWidth(for: column, in: visible), let first = widths.first, let last = widths.last,
            fit >= first.points - rules.attachTolerance, fit <= last.points + rules.attachTolerance {
@@ -62,7 +61,7 @@ public struct ColumnPlan: Equatable, Sendable {
                 startIndex = near
             } else {
                 let index = widths.firstIndex { $0.points > fit } ?? widths.count
-                widths.insert(Width(points: fit, label: "Fit", fits: true), at: index)
+                widths.insert(Width(points: fit, name: .fit, fits: true), at: index)
                 startIndex = index
             }
         }
@@ -98,17 +97,9 @@ public struct ColumnPlan: Equatable, Sendable {
         case .bottom: (visible.minY, visible.height - half)
         }
         return SnapTarget(zone: Zone(column, band), frame: CGRect(x: x, y: y, width: w, height: height),
-                          displayIndex: displayIndex, widthLabel: width.label, isAttached: attached)
+                          displayIndex: displayIndex, width: width.name, isAttached: attached)
     }
 
-    /// "1/3", "5/12", "Full width".
-    static func label(span: Int, of grid: Int) -> String {
-        if span >= grid { return "Full width" }
-        let divisor = gcd(span, grid)
-        return "\(span / divisor)/\(grid / divisor)"
-    }
-
-    private static func gcd(_ a: Int, _ b: Int) -> Int { b == 0 ? max(a, 1) : gcd(b, a % b) }
 }
 
 /// Places windows without neighbors: a zone and a width in grid columns. For listing zones and showing previews.

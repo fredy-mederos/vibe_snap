@@ -64,18 +64,27 @@ public final class UserDefaultsPreferences: PreferencesStoring {
     }
 }
 
-/// macOS's edge tiling switch, read from the window manager's preferences (on unless turned off; macOS 15 and later).
-@MainActor
-public struct WindowManagerTilingSetting: SystemTilingSetting {
+/// The clashing settings as macOS stores them: tiling in `com.apple.WindowManager`, Mission Control's top drag in
+/// `com.apple.dock`. A key that was never changed is missing, and these are all on by default (macOS 15 and later).
+public struct MacTilingSettings: SystemTilingSetting {
     public init() {}
 
-    public var isEdgeTilingOn: Bool {
-        guard #available(macOS 15, *) else { return false }
-        let value = UserDefaults(suiteName: "com.apple.WindowManager")?.object(forKey: "EnableTilingByEdgeDrag")
-        return (value as? Bool) ?? true
+    public var states: [MacTilingState] {
+        guard #available(macOS 15, *) else { return [] }
+        return MacTilingOption.allCases.map { MacTilingState(option: $0, isOn: Self.isOn($0)) }
     }
 
     public func openSettings() {
         NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.Desktop-Settings.extension")!)
+    }
+
+    private static func isOn(_ option: MacTilingOption) -> Bool {
+        let (domain, key) = switch option {
+        case .edgeTiling: ("com.apple.WindowManager", "EnableTilingByEdgeDrag")
+        case .menuBarFill: ("com.apple.WindowManager", "EnableTopTilingByEdgeDrag")
+        case .missionControlTopDrag: ("com.apple.dock", "enterMissionControlByTopWindowDrag")
+        }
+        let value = CFPreferencesCopyAppValue(key as CFString, domain as CFString)
+        return (value as? Bool) ?? true
     }
 }

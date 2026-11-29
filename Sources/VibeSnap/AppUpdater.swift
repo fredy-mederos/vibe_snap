@@ -1,4 +1,5 @@
 import AppKit
+import SnapUI
 import UpdateCheck
 
 /// Checks GitHub for a newer Vibe Snap: a few seconds after launch (at most once an hour), once a day while
@@ -79,7 +80,7 @@ final class AppUpdater {
     func check() async {
         guard !isChecking else { return }
         guard VersionNumber.isValid(BuildInfo.version) else {
-            failure = "This build has no version number (swift run)."
+            failure = L10n.text(.updateNoVersion)
             onChange?()
             return
         }
@@ -97,6 +98,9 @@ final class AppUpdater {
             failure = nil
             save(latest.flatMap { try? JSONEncoder().encode($0) }, Key.latest)
             save(lastChecked, Key.lastChecked)
+        } catch UpdateCheckError.unexpectedResponse(let status) {
+            failure = status == 403 || status == 429
+                ? L10n.text(.updateRateLimited) : L10n.text(.updateHTTPError, status)
         } catch {
             failure = error.localizedDescription
         }

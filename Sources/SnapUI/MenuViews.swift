@@ -6,9 +6,9 @@ public enum SnappingStatus: Equatable, Sendable {
 
     var text: String {
         switch self {
-        case .on: "Snapping is on"
-        case .off: "Snapping is off"
-        case .needsPermission: "Waiting for Accessibility access"
+        case .on: L10n.text(.statusOn)
+        case .off: L10n.text(.statusOff)
+        case .needsPermission: L10n.text(.statusNeedsPermission)
         }
     }
 
@@ -24,7 +24,7 @@ public enum SnappingStatus: Equatable, Sendable {
 /// The width every custom menu row uses.
 public enum MenuMetrics {
     public static let width: CGFloat = 300
-    static let inset: CGFloat = 14
+    public static let inset: CGFloat = 14
 }
 
 /// The top of the menu: the app's icon and name, a status line with a colored dot, and the snapping switch.
@@ -32,7 +32,8 @@ public enum MenuMetrics {
 public final class MenuHeaderView: NSView {
     private let icon = NSImageView()
     private let title = NSTextField(labelWithString: "")
-    private let status = NSTextField(labelWithString: "")
+    /// Wraps to a second line when a language says it at length.
+    private let status = NSTextField(wrappingLabelWithString: "")
     private let dot = DotView()
     private let toggle = NSSwitch()
     private let onToggle: (Bool) -> Void
@@ -46,6 +47,10 @@ public final class MenuHeaderView: NSView {
         self.title.font = .systemFont(ofSize: 13, weight: .semibold)
         status.font = .systemFont(ofSize: 11)
         status.textColor = .secondaryLabelColor
+        status.isSelectable = false
+        status.maximumNumberOfLines = 2
+        // The room between the icon and the switch, less the dot.
+        status.preferredMaxLayoutWidth = MenuMetrics.width - 2 * MenuMetrics.inset - 34 - 10 - 8 - 40 - 12
         toggle.controlSize = .small
         toggle.target = self
         toggle.action = #selector(switched)
@@ -106,11 +111,11 @@ public final class MenuHelpView: NSView {
     public init() {
         super.init(frame: NSRect(x: 0, y: 0, width: MenuMetrics.width, height: 10))
         let rows: [(String, String)] = [
-            ("arrow.left.and.right", "Drag to the left or right edge: a side column"),
-            ("arrow.up", "Drag to the top edge: the center column"),
-            ("square.split.1x2", "Corners: the top or bottom half"),
-            ("arrow.left.and.right.square", "Then move sideways to change the width"),
-            ("link", "It attaches to windows already placed"),
+            ("arrow.left.and.right", L10n.text(.helpSides)),
+            ("arrow.up", L10n.text(.helpTop)),
+            ("square.split.1x2", L10n.text(.helpCorners)),
+            ("arrow.left.and.right.square", L10n.text(.helpWidth)),
+            ("link", L10n.text(.helpAttach)),
         ]
         let lines = rows.map { symbol, text in Self.row(symbol: symbol, text: text) }
         let stack = NSStackView(views: [ColumnsPicture()] + lines)
@@ -140,11 +145,14 @@ public final class MenuHelpView: NSView {
         image.contentTintColor = .secondaryLabelColor
         image.translatesAutoresizingMaskIntoConstraints = false
         image.widthAnchor.constraint(equalToConstant: 18).isActive = true
-        let label = NSTextField(labelWithString: text)
+        let label = NSTextField(wrappingLabelWithString: text)
+        label.isSelectable = false
+        label.preferredMaxLayoutWidth = MenuMetrics.width - 2 * MenuMetrics.inset - 24
         label.font = .systemFont(ofSize: 11)
         label.textColor = .secondaryLabelColor
         let row = NSStackView(views: [image, label])
         row.spacing = 6
+        row.alignment = .firstBaseline
         return row
     }
 }

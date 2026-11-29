@@ -13,10 +13,11 @@ let package = Package(
         .target(name: "SnapDomain"),
         // Use cases and the ports they need: noticing window drags, previewing, snapping, turning it on and off.
         .target(name: "SnapApplication", dependencies: ["SnapDomain"]),
-        // Views: the snap preview and the menu's custom rows. AppKit drawing only, no system access.
-        .target(name: "SnapUI", dependencies: ["SnapDomain"]),
+        // Views: the snap preview and the menu's custom rows, and the app's words in every language (L10n). AppKit
+        // drawing only, no system access.
+        .target(name: "SnapUI", dependencies: ["SnapDomain", "SnapApplication"]),
         // Adapters for the ports: Accessibility, the window list, NSEvent monitors, NSScreen, the preview panel,
-        // login items.
+        // login items, macOS's tiling settings and the words System Settings uses for them.
         .target(name: "SnapPlatform", dependencies: ["SnapApplication", "SnapDomain", "SnapUI"]),
         // Asking GitHub for the newest release (the same code as the other Vibe apps).
         .target(name: "UpdateCheck"),
@@ -29,5 +30,7 @@ let package = Package(
         .testTarget(name: "SnapDomainTests", dependencies: ["SnapDomain"]),
         .testTarget(name: "SnapApplicationTests", dependencies: ["SnapApplication", "SnapDomain"]),
         .testTarget(name: "UpdateCheckTests", dependencies: ["UpdateCheck"]),
+        // Every language has every key, with the same placeholders; System Settings' labels are found.
+        .testTarget(name: "LocalizationTests", dependencies: ["SnapUI", "SnapPlatform", "SnapApplication"]),
     ]
 )

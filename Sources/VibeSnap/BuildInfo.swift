@@ -1,4 +1,5 @@
 import Foundation
+import SnapUI
 
 /// What the menu's version line shows about this copy of Vibe Snap. scripts/build-app.sh stamps the build
 /// number (the number of commits), the commit and the build time into Info.plist; `swift run` builds have none.
@@ -45,7 +46,7 @@ enum BuildInfo {
     static var buildDescription: String {
         var text = build
         if let commit { text += " · \(commit)" }
-        if hasLocalChanges { text += " + local changes" }
+        if hasLocalChanges { text += " + " + L10n.text(.localChanges) }
         return text
     }
 
