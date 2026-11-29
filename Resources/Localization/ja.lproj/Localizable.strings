@@ -20,6 +20,9 @@
 "help.corners" = "角: 上半分または下半分";
 "help.width" = "そのまま横に動かして幅を変更";
 "help.attach" = "配置済みのウインドウにくっつきます";
+"menu.gap" = "ウインドウ間の余白";
+"menu.gap.none" = "なし";
+"menu.gap.points" = "%d pt";
 "menu.openAtLogin" = "ログイン時に開く";
 "menu.checkForUpdates" = "アップデートを確認…";
 "menu.checkingForUpdates" = "アップデートを確認中…";

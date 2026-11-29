@@ -20,6 +20,9 @@
 "help.corners" = "Köşeler: üst veya alt yarı";
 "help.width" = "Sonra genişliği değiştirmek için yana kaydırın";
 "help.attach" = "Önceden yerleştirilmiş pencerelere yapışır";
+"menu.gap" = "Pencereler Arası Boşluk";
+"menu.gap.none" = "Yok";
+"menu.gap.points" = "%d pt";
 "menu.openAtLogin" = "Girişte Aç";
 "menu.checkForUpdates" = "Güncellemeleri Denetle…";
 "menu.checkingForUpdates" = "Güncellemeler Denetleniyor…";

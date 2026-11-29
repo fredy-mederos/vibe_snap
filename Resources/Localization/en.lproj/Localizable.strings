@@ -20,6 +20,9 @@
 "help.corners" = "Corners: the top or bottom half";
 "help.width" = "Then move sideways to change the width";
 "help.attach" = "It attaches to windows already placed";
+"menu.gap" = "Space Between Windows";
+"menu.gap.none" = "None";
+"menu.gap.points" = "%d pt";
 "menu.openAtLogin" = "Open at Login";
 "menu.checkForUpdates" = "Check for Updates…";
 "menu.checkingForUpdates" = "Checking for Updates…";

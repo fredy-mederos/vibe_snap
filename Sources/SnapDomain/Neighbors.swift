@@ -41,26 +41,26 @@ public struct NeighborFinder: Sendable {
         switch column {
         case .left:
             // The nearest window to the right that leaves room for the narrowest left column.
-            let edges = columns.map(\.minX).filter { $0 >= visible.minX + minimum - rules.attachTolerance }
+            let edges = columns.map(\.minX).filter { $0 >= visible.minX + minimum - rules.touchDistance }
             return Neighbors(rightEdge: edges.min())
         case .right:
-            let edges = columns.map(\.maxX).filter { $0 <= visible.maxX - minimum + rules.attachTolerance }
+            let edges = columns.map(\.maxX).filter { $0 <= visible.maxX - minimum + rules.touchDistance }
             return Neighbors(leftEdge: edges.max())
         case .center:
             let left = columns.filter { $0.midX < visible.midX }.map(\.maxX).max()
             let right = columns.filter { $0.midX > visible.midX }.map(\.minX).min()
             if let left, let right {
                 // No room between them for even the narrowest window: attach to neither.
-                guard right - left >= minimum - rules.attachTolerance else { return Neighbors() }
+                guard right - left >= minimum - rules.touchDistance else { return Neighbors() }
             }
             return Neighbors(leftEdge: left, rightEdge: right)
         }
     }
 
     /// The column-like windows chained to the display's sides: touching the left or right side, or touching (edge to
-    /// edge) a window that does.
+    /// edge) a window that does. With a gap, "touching" means a gap apart.
     func placedColumns(among windows: [CGRect], in visible: CGRect) -> [CGRect] {
-        let tolerance = rules.attachTolerance
+        let tolerance = rules.touchDistance
         var remaining = windows.filter { isColumn($0, in: visible) }
         var placed: [CGRect] = []
         var edges: [CGFloat] = [visible.minX, visible.maxX]

@@ -20,6 +20,9 @@
 "help.corners" = "Ecken: die obere oder untere Hälfte";
 "help.width" = "Dann seitwärts bewegen, um die Breite zu ändern";
 "help.attach" = "Es dockt an Fenster an, die schon platziert sind";
+"menu.gap" = "Abstand zwischen Fenstern";
+"menu.gap.none" = "Kein Abstand";
+"menu.gap.points" = "%d pt";
 "menu.openAtLogin" = "Bei der Anmeldung öffnen";
 "menu.checkForUpdates" = "Nach Updates suchen …";
 "menu.checkingForUpdates" = "Suche nach Updates …";

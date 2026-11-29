@@ -15,6 +15,19 @@ public final class SnappingService {
         self.controller = controller
         self.permission = permission
         self.preferences = preferences
+        controller.windowGap = preferences.windowGap
+    }
+
+    /// The gaps a person can pick, in points: none, then small to large.
+    public static let gapChoices: [Double] = [0, 4, 8, 12, 16]
+
+    /// The room between snapped windows, remembered.
+    public var windowGap: Double {
+        get { preferences.windowGap }
+        set {
+            preferences.windowGap = max(newValue, 0)
+            controller.windowGap = preferences.windowGap
+        }
     }
 
     /// The person's switch in the menu.

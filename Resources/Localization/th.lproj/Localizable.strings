@@ -20,6 +20,9 @@
 "help.corners" = "มุม: ครึ่งบนหรือครึ่งล่าง";
 "help.width" = "จากนั้นเลื่อนไปด้านข้างเพื่อเปลี่ยนความกว้าง";
 "help.attach" = "จะติดกับหน้าต่างที่วางไว้แล้ว";
+"menu.gap" = "ระยะห่างระหว่างหน้าต่าง";
+"menu.gap.none" = "ไม่มี";
+"menu.gap.points" = "%d pt";
 "menu.openAtLogin" = "เปิดเมื่อเข้าสู่ระบบ";
 "menu.checkForUpdates" = "ตรวจหาอัปเดต…";
 "menu.checkingForUpdates" = "กำลังตรวจหาอัปเดต…";

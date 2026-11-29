@@ -20,6 +20,9 @@
 "help.corners" = "Rogi: górna lub dolna połowa";
 "help.width" = "Potem przesuń w bok, aby zmienić szerokość";
 "help.attach" = "Dopasowuje się do okien, które już są ułożone";
+"menu.gap" = "Odstęp między oknami";
+"menu.gap.none" = "Brak";
+"menu.gap.points" = "%d pt";
 "menu.openAtLogin" = "Otwieraj przy logowaniu";
 "menu.checkForUpdates" = "Sprawdź uaktualnienia…";
 "menu.checkingForUpdates" = "Sprawdzam uaktualnienia…";

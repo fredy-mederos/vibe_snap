@@ -22,8 +22,14 @@ public struct SnapTarget: Equatable, Sendable {
 
 /// Everything needed to place a window in one column of one display: the widths it can take, in order, and the
 /// neighbors it attaches to. Made when a preview appears; the session then moves between its widths.
+///
+/// With a gap (`SnapRules.windowGap`), the plan works on cells: the visible frame shrunk by half a gap all round,
+/// split into grid widths, and neighbors' edges pushed out by half a gap. A window takes its cell less half a gap on
+/// every side, so it ends a whole gap from the screen's edge and from its neighbors, and the widths keep their
+/// fractions.
 public struct ColumnPlan: Equatable, Sendable {
     public struct Width: Equatable, Sendable {
+        /// The cell's width; the window is a gap narrower.
         public var points: CGFloat
         public var name: WidthName
         /// Fills the space up to a neighbor.
@@ -33,7 +39,12 @@ public struct ColumnPlan: Equatable, Sendable {
     public var column: Column
     public var display: Display
     public var displayIndex: Int
+    /// The neighbors' cell edges: half a gap outside their windows.
     public var neighbors: Neighbors
+    /// The visible frame less half a gap all round: where the cells go.
+    public var area: CGRect
+    /// Half the gap: what each window gives up on every side of its cell.
+    public var inset: CGFloat
     /// From narrowest to widest.
     public private(set) var widths: [Width]
     /// The width the preview starts at: the one that fits against neighbors, else `SnapRules.startSpan`.
@@ -44,8 +55,13 @@ public struct ColumnPlan: Equatable, Sendable {
         self.column = column
         self.display = display
         self.displayIndex = displayIndex
+        let inset = max(rules.windowGap, 0) / 2
+        self.inset = inset
+        let visible = display.visibleFrame.insetBy(dx: inset, dy: inset)
+        self.area = visible
+        let neighbors = Neighbors(leftEdge: neighbors.leftEdge.map { $0 + inset },
+                                  rightEdge: neighbors.rightEdge.map { $0 - inset })
         self.neighbors = neighbors
-        let visible = display.visibleFrame
         var widths = (rules.minSpan...rules.maxSpan(for: column)).map { span in
             Width(points: (visible.width * CGFloat(span) / CGFloat(rules.gridColumns)).rounded(),
                   name: WidthName(span: span, of: rules.gridColumns), fits: false)
@@ -72,7 +88,7 @@ public struct ColumnPlan: Equatable, Sendable {
     /// The frame for the width at `index` (clamped) and a band of the display's height.
     public func target(widthIndex index: Int, band: Band) -> SnapTarget {
         let width = widths[min(max(index, 0), widths.count - 1)]
-        let visible = display.visibleFrame
+        let visible = area
         let w = width.points
         var x: CGFloat
         var attached = width.fits
@@ -96,7 +112,8 @@ public struct ColumnPlan: Equatable, Sendable {
         case .top: (visible.maxY - half, half)
         case .bottom: (visible.minY, visible.height - half)
         }
-        return SnapTarget(zone: Zone(column, band), frame: CGRect(x: x, y: y, width: w, height: height),
+        let cell = CGRect(x: x, y: y, width: w, height: height)
+        return SnapTarget(zone: Zone(column, band), frame: cell.insetBy(dx: inset, dy: inset),
                           displayIndex: displayIndex, width: width.name, isAttached: attached)
     }
 

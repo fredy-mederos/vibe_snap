@@ -296,3 +296,48 @@ let laptop = Display(frame: CGRect(x: 3440, y: 0, width: 1512, height: 982),
         #expect(session.target?.frame.maxX == 2293)
     }
 }
+
+@Suite struct WindowGapTests {
+    var rules: SnapRules {
+        var rules = SnapRules()
+        rules.windowGap = 10
+        return rules
+    }
+
+    func start(_ column: Column, band: Band = .full, among windows: [CGRect] = []) -> SnapTarget {
+        let neighbors = NeighborFinder(rules: rules).neighbors(for: column, on: wide, among: windows)
+        let plan = ColumnPlan(column: column, display: wide, displayIndex: 0, neighbors: neighbors, rules: rules)
+        return plan.target(widthIndex: plan.startIndex, band: band)
+    }
+
+    @Test func aWindowKeepsAGapFromTheScreensEdges() {
+        // Cells are thirds of 3430 pt (the visible width less half a gap each side); the window is 5 pt inside.
+        #expect(start(.left).frame == CGRect(x: 10, y: 10, width: 1133, height: 1387))
+        #expect(start(.right).frame.maxX == 3430)
+        #expect(start(.left).width.description == "1/3")
+    }
+
+    @Test func halvesKeepAGapBetweenThem() {
+        let top = start(.left, band: .top).frame
+        let bottom = start(.left, band: .bottom).frame
+        #expect(top.minY - bottom.maxY == 10)
+        #expect(top.maxY == 1397)
+        #expect(bottom.minY == 10)
+    }
+
+    @Test func aWindowAttachesAGapAwayFromItsNeighbor() {
+        let right = start(.right).frame
+        let center = start(.center, among: [right])
+        #expect(center.isAttached)
+        #expect(right.minX - center.frame.maxX == 10)
+        let left = start(.left, among: [center.frame, right])
+        #expect(center.frame.minX - left.frame.maxX == 10)
+        #expect(left.frame.minX == 10)
+    }
+
+    @Test func noGapLeavesFramesAsTheyWere() {
+        let plan = ColumnPlan(column: .left, display: wide, displayIndex: 0)
+        #expect(plan.target(widthIndex: plan.startIndex, band: .full).frame
+            == CGRect(x: 0, y: 0, width: 1147, height: 1407))
+    }
+}

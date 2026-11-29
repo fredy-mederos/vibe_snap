@@ -20,6 +20,9 @@
 "help.corners" = "Sudut: separuh atas atau bawah";
 "help.width" = "Lalu geser ke samping untuk mengubah lebar";
 "help.attach" = "Menempel ke jendela yang sudah ditempatkan";
+"menu.gap" = "Jarak Antarjendela";
+"menu.gap.none" = "Tidak Ada";
+"menu.gap.points" = "%d pt";
 "menu.openAtLogin" = "Buka saat Masuk";
 "menu.checkForUpdates" = "Periksa Pembaruan…";
 "menu.checkingForUpdates" = "Memeriksa Pembaruan…";

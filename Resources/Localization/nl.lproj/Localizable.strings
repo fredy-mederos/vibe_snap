@@ -20,6 +20,9 @@
 "help.corners" = "Hoeken: de bovenste of onderste helft";
 "help.width" = "Beweeg daarna opzij om de breedte te wijzigen";
 "help.attach" = "Het sluit aan op vensters die er al staan";
+"menu.gap" = "Ruimte tussen vensters";
+"menu.gap.none" = "Geen";
+"menu.gap.points" = "%d pt";
 "menu.openAtLogin" = "Open bij inloggen";
 "menu.checkForUpdates" = "Zoek naar updates…";
 "menu.checkingForUpdates" = "Zoeken naar updates…";

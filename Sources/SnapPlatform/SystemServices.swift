@@ -51,16 +51,22 @@ public final class UserDefaultsPreferences: PreferencesStoring {
     private let defaults: UserDefaults
     private enum Key {
         static let snappingEnabled = "snapping.enabled"
+        static let windowGap = "snapping.windowGap"
     }
 
     public init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        defaults.register(defaults: [Key.snappingEnabled: true])
+        defaults.register(defaults: [Key.snappingEnabled: true, Key.windowGap: 0.0])
     }
 
     public var isSnappingEnabled: Bool {
         get { defaults.bool(forKey: Key.snappingEnabled) }
         set { defaults.set(newValue, forKey: Key.snappingEnabled) }
+    }
+
+    public var windowGap: Double {
+        get { defaults.double(forKey: Key.windowGap) }
+        set { defaults.set(newValue, forKey: Key.windowGap) }
     }
 }
 
@@ -87,6 +93,7 @@ public struct MacTilingSettings: SystemTilingSetting {
         case .edgeTiling: "dragToScreenEdge"
         case .menuBarFill: "dragToTopScreenEdge"
         case .missionControlTopDrag: "enterMissionControlByTopWindowDrag"
+        case .stageManager: "StageManager"
         }
     }
 
@@ -95,8 +102,10 @@ public struct MacTilingSettings: SystemTilingSetting {
         case .edgeTiling: ("com.apple.WindowManager", "EnableTilingByEdgeDrag")
         case .menuBarFill: ("com.apple.WindowManager", "EnableTopTilingByEdgeDrag")
         case .missionControlTopDrag: ("com.apple.dock", "enterMissionControlByTopWindowDrag")
+        case .stageManager: ("com.apple.WindowManager", "GloballyEnabled")
         }
         let value = CFPreferencesCopyAppValue(key as CFString, domain as CFString)
-        return (value as? Bool) ?? true
+        // Stage Manager is off until turned on; the others are on until turned off.
+        return (value as? Bool) ?? (option != .stageManager)
     }
 }

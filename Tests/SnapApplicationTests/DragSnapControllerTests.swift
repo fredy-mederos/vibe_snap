@@ -212,6 +212,7 @@ final class FakePermission: AccessibilityPermission {
 @MainActor
 final class FakePreferences: PreferencesStoring {
     var isSnappingEnabled = true
+    var windowGap: Double = 0
 }
 
 @MainActor
@@ -223,6 +224,24 @@ final class FakePreferences: PreferencesStoring {
         let controller = DragSnapController(windows: FakeLocator(), otherWindows: FakeWindowList(), displays: FakeDisplays(),
                                             preview: FakePreview())
         return SnappingService(events: events, controller: controller, permission: permission, preferences: preferences)
+    }
+
+    @Test func theGapIsRememberedAndUsedForTheNextSnap() {
+        let window = FakeWindow(CGRect(x: 800, y: 300, width: 900, height: 700))
+        let controller = DragSnapController(windows: FakeLocator(found: window), otherWindows: FakeWindowList(),
+                                            displays: FakeDisplays(), preview: FakePreview())
+        preferences.windowGap = 8
+        let service = SnappingService(events: events, controller: controller,
+                                      permission: FakePermission(granted: true), preferences: preferences)
+        #expect(controller.windowGap == 8)
+        service.windowGap = 12
+        #expect(preferences.windowGap == 12)
+        controller.handle(.down(CGPoint(x: 1200, y: 990)))
+        window.current = window.current?.offsetBy(dx: -1200, dy: 0)
+        controller.handle(.dragged(CGPoint(x: 0, y: 700), deltaX: -1200))
+        controller.handle(.up(CGPoint(x: 0, y: 700)))
+        // A third of 3428 pt (the visible width less 6 pt each side), 6 pt inside its cell.
+        #expect(window.applied.last == CGRect(x: 12, y: 12, width: 1131, height: 1383))
     }
 
     @Test func listensWhenOnAndAllowed() {

@@ -31,6 +31,13 @@ public struct SnapRules: Equatable, Sendable {
     public var minNeighborHeight: CGFloat = 0.4
     /// The widest it can be, as a fraction of the display's width (wider ones are maximized windows, not neighbors).
     public var maxNeighborWidth: CGFloat = 0.85
+    /// The room, in points, between snapped windows, and between them and the screen's edges (0: they touch).
+    /// Every window keeps half of it on each side, so two neighbors are a whole gap apart, as is a window from the
+    /// screen's edge.
+    public var windowGap: CGFloat = 0
+
+    /// How far apart two edges may be and still count as touching: windows placed with a gap are a gap apart.
+    public var touchDistance: CGFloat { attachTolerance + windowGap }
 
     public init() {}
 

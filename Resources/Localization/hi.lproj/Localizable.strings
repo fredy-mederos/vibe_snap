@@ -20,6 +20,9 @@
 "help.corners" = "कोने: ऊपरी या निचला आधा भाग";
 "help.width" = "फिर चौड़ाई बदलने के लिए बगल में खिसकाएँ";
 "help.attach" = "यह पहले से रखी विंडो से जुड़ जाता है";
+"menu.gap" = "विंडो के बीच जगह";
+"menu.gap.none" = "कोई नहीं";
+"menu.gap.points" = "%d pt";
 "menu.openAtLogin" = "लॉगिन पर खोलें";
 "menu.checkForUpdates" = "अपडेट जाँचें…";
 "menu.checkingForUpdates" = "अपडेट जाँचे जा रहे हैं…";

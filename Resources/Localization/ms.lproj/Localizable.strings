@@ -20,6 +20,9 @@
 "help.corners" = "Sudut: separuh atas atau bawah";
 "help.width" = "Kemudian gerak ke sisi untuk menukar lebar";
 "help.attach" = "Ia melekat pada tetingkap yang sudah diletakkan";
+"menu.gap" = "Jarak Antara Tetingkap";
+"menu.gap.none" = "Tiada";
+"menu.gap.points" = "%d pt";
 "menu.openAtLogin" = "Buka semasa Log Masuk";
 "menu.checkForUpdates" = "Semak Kemas Kini…";
 "menu.checkingForUpdates" = "Menyemak Kemas Kini…";

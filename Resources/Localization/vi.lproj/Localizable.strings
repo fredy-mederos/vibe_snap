@@ -20,6 +20,9 @@
 "help.corners" = "Góc: nửa trên hoặc nửa dưới";
 "help.width" = "Sau đó di chuyển sang ngang để đổi độ rộng";
 "help.attach" = "Cửa sổ sẽ dính vào các cửa sổ đã đặt sẵn";
+"menu.gap" = "Khoảng cách giữa các cửa sổ";
+"menu.gap.none" = "Không có";
+"menu.gap.points" = "%d pt";
 "menu.openAtLogin" = "Mở khi đăng nhập";
 "menu.checkForUpdates" = "Kiểm tra cập nhật…";
 "menu.checkingForUpdates" = "Đang kiểm tra cập nhật…";

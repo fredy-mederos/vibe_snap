@@ -20,6 +20,9 @@
 "help.corners" = "모서리: 위쪽 또는 아래쪽 절반";
 "help.width" = "그다음 옆으로 움직여 너비 변경";
 "help.attach" = "이미 배치된 윈도우에 붙습니다";
+"menu.gap" = "윈도우 간 여백";
+"menu.gap.none" = "없음";
+"menu.gap.points" = "%dpt";
 "menu.openAtLogin" = "로그인 시 열기";
 "menu.checkForUpdates" = "업데이트 확인…";
 "menu.checkingForUpdates" = "업데이트 확인 중…";

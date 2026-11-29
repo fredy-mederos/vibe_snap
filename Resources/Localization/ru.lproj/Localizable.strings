@@ -20,6 +20,9 @@
 "help.corners" = "Углы: верхняя или нижняя половина";
 "help.width" = "Потом двигайте в сторону, чтобы менять ширину";
 "help.attach" = "Окно прилегает к уже расставленным окнам";
+"menu.gap" = "Отступ между окнами";
+"menu.gap.none" = "Нет";
+"menu.gap.points" = "%d пт";
 "menu.openAtLogin" = "Открывать при входе";
 "menu.checkForUpdates" = "Проверить обновления…";
 "menu.checkingForUpdates" = "Проверка обновлений…";

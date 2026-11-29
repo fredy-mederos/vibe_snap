@@ -20,6 +20,9 @@
 "help.corners" = "الزوايا: النصف العلوي أو السفلي";
 "help.width" = "ثم حرّك جانبيًا لتغيير العرض";
 "help.attach" = "تلتصق بالنوافذ الموضوعة من قبل";
+"menu.gap" = "المسافة بين النوافذ";
+"menu.gap.none" = "بلا";
+"menu.gap.points" = "%d نقطة";
 "menu.openAtLogin" = "الفتح عند تسجيل الدخول";
 "menu.checkForUpdates" = "البحث عن تحديثات…";
 "menu.checkingForUpdates" = "جارٍ البحث عن تحديثات…";

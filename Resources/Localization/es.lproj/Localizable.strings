@@ -20,6 +20,9 @@
 "help.corners" = "Esquinas: la mitad de arriba o de abajo";
 "help.width" = "Luego muévete a los lados para cambiar el ancho";
 "help.attach" = "Se pega a las ventanas que ya están colocadas";
+"menu.gap" = "Margen entre ventanas";
+"menu.gap.none" = "Sin margen";
+"menu.gap.points" = "%d pt";
 "menu.openAtLogin" = "Abrir al iniciar sesión";
 "menu.checkForUpdates" = "Buscar actualizaciones…";
 "menu.checkingForUpdates" = "Buscando actualizaciones…";

@@ -20,6 +20,9 @@
 "help.corners" = "Coins : la moitié haute ou basse";
 "help.width" = "Puis déplacez-vous sur le côté pour changer la largeur";
 "help.attach" = "Elle s’accroche aux fenêtres déjà placées";
+"menu.gap" = "Marge entre les fenêtres";
+"menu.gap.none" = "Aucune";
+"menu.gap.points" = "%d pt";
 "menu.openAtLogin" = "Ouvrir à la connexion";
 "menu.checkForUpdates" = "Rechercher les mises à jour…";
 "menu.checkingForUpdates" = "Recherche des mises à jour…";

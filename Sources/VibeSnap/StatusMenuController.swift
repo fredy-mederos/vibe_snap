@@ -82,6 +82,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         menu.addItem(viewItem(help))
 
         menu.addItem(.separator())
+        menu.addItem(gapItem())
         let login = item(L10n.text(.openAtLogin), #selector(toggleLoginItem), symbol: "power")
         login.state = loginItem.isEnabled ? .on : .off
         login.isEnabled = loginItem.isAvailable
@@ -121,6 +122,34 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
     private var status: SnappingStatus {
         if !snapping.isEnabled { return .off }
         return snapping.hasPermission ? .on : .needsPermission
+    }
+
+    /// A submenu of gap sizes, the current one checked; the title says the current size.
+    private func gapItem() -> NSMenuItem {
+        let item = item(L10n.text(.gap), #selector(noAction), symbol: "rectangle.split.3x1")
+        item.action = nil
+        let current = snapping.windowGap
+        if #available(macOS 14.4, *) { item.subtitle = Self.gapName(current) }
+        let choices = NSMenu()
+        for gap in SnappingService.gapChoices {
+            let choice = NSMenuItem(title: Self.gapName(gap), action: #selector(chooseGap(_:)), keyEquivalent: "")
+            choice.target = self
+            choice.representedObject = gap
+            choice.state = gap == current ? .on : .off
+            choices.addItem(choice)
+        }
+        item.submenu = choices
+        return item
+    }
+
+    private static func gapName(_ gap: Double) -> String {
+        gap == 0 ? L10n.text(.gapNone) : L10n.text(.gapPoints, Int(gap))
+    }
+
+    @objc private func noAction() {}
+
+    @objc private func chooseGap(_ sender: NSMenuItem) {
+        if let gap = sender.representedObject as? Double { snapping.windowGap = gap }
     }
 
     private func updatesItem() -> NSMenuItem {

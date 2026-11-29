@@ -38,6 +38,12 @@ public final class DragSnapController {
         self.session = SnapSession(rules: rules)
     }
 
+    /// The room between snapped windows and around them (`SnapRules.windowGap`); takes effect at the next preview.
+    public var windowGap: CGFloat {
+        get { session.rules.windowGap }
+        set { session.rules.windowGap = max(newValue, 0) }
+    }
+
     /// Where the dragged window would snap now; nil when there's no preview.
     public var target: SnapTarget? { session.target }
 

@@ -20,6 +20,9 @@
 "help.corners" = "Cantos: a metade de cima ou de baixo";
 "help.width" = "Depois mova para os lados para mudar a largura";
 "help.attach" = "Ela se encaixa nas janelas já posicionadas";
+"menu.gap" = "Margem entre janelas";
+"menu.gap.none" = "Nenhuma";
+"menu.gap.points" = "%d pt";
 "menu.openAtLogin" = "Abrir ao iniciar sessão";
 "menu.checkForUpdates" = "Verificar atualizações…";
 "menu.checkingForUpdates" = "Verificando atualizações…";

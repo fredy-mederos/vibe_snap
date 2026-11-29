@@ -59,7 +59,9 @@ between two; a side column fills up to its neighbor. Without neighbors it starts
 70 pt: pulling away from the edge widens, pushing into it narrows (the mouse still reports movement when
 the pointer is pinned). For the center column, right widens (up to full width) and left narrows. Moving 420 pt away
 from a side edge, or 160 pt down from the top, drops the preview; Escape drops it until the button is released.
-The numbers live in `SnapRules`.
+The numbers live in `SnapRules`. `windowGap` (the menu's Space Between Windows, remembered in UserDefaults
+`snapping.windowGap`) shrinks the visible frame by half a gap into cells and each window by half a gap inside its
+cell, so windows sit a whole gap from each other and from the screen's edges; neighbors count as touching a gap apart.
 
 ## Tools
 

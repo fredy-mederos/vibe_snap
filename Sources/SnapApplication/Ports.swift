@@ -69,6 +69,8 @@ public protocol LoginItemControlling {
 @MainActor
 public protocol PreferencesStoring: AnyObject {
     var isSnappingEnabled: Bool { get set }
+    /// The room between snapped windows, in points (0: none).
+    var windowGap: Double { get set }
 }
 
 /// The other windows on screen, so a snapped window can attach to the ones already placed.

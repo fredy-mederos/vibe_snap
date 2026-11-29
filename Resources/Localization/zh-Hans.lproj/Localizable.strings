@@ -20,6 +20,9 @@
 "help.corners" = "角落：上半部分或下半部分";
 "help.width" = "然后左右移动来改变宽度";
 "help.attach" = "会贴合已摆好的窗口";
+"menu.gap" = "窗口间距";
+"menu.gap.none" = "无";
+"menu.gap.points" = "%d 点";
 "menu.openAtLogin" = "登录时打开";
 "menu.checkForUpdates" = "检查更新…";
 "menu.checkingForUpdates" = "正在检查更新…";

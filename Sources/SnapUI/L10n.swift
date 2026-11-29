@@ -38,6 +38,9 @@ public enum L10n {
         case helpWidth = "help.width"
         case helpAttach = "help.attach"
 
+        case gap = "menu.gap"
+        case gapNone = "menu.gap.none"
+        case gapPoints = "menu.gap.points"
         case openAtLogin = "menu.openAtLogin"
         case checkForUpdates = "menu.checkForUpdates"
         case checkingForUpdates = "menu.checkingForUpdates"
