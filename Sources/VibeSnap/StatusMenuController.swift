@@ -1,7 +1,7 @@
 import AppKit
-import MagnetApplication
-import MagnetPlatform
-import MagnetUI
+import SnapApplication
+import SnapPlatform
+import SnapUI
 import UpdateCheck
 
 /// The menu bar icon and its menu: the snapping switch, the Accessibility permission when it's missing, Open at

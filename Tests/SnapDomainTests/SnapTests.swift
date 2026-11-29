@@ -1,6 +1,6 @@
 import CoreGraphics
 import Testing
-@testable import MagnetDomain
+@testable import SnapDomain
 
 /// A 3440 × 1440 ultrawide with a 33 pt menu bar; the Dock hidden.
 let wide = Display(frame: CGRect(x: 0, y: 0, width: 3440, height: 1440),

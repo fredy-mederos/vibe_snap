@@ -1,7 +1,7 @@
 import AppKit
-import MagnetApplication
-import MagnetDomain
-import MagnetUI
+import SnapApplication
+import SnapDomain
+import SnapUI
 
 /// The translucent rectangle that shows where a dragged window would go, with its width ("1/3") in the middle.
 /// It floats above other windows, never takes clicks and follows width changes with a short animation.

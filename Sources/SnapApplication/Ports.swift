@@ -1,8 +1,8 @@
 import CoreGraphics
-import MagnetDomain
+import SnapDomain
 
-// What the application layer needs from the system. MagnetPlatform implements these with Accessibility, AppKit and
-// ServiceManagement; tests and magnet-lab use fakes. Frames and points are in Cocoa's global coordinates.
+// What the application layer needs from the system. SnapPlatform implements these with Accessibility, AppKit and
+// ServiceManagement; tests and snap-lab use fakes. Frames and points are in Cocoa's global coordinates.
 
 /// Another app's window that can be moved and resized.
 @MainActor

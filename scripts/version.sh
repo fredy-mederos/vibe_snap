@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Prints Vibe Window Magnet's version (CFBundleShortVersionString in Resources/Info.plist), or sets it:
+# Prints Vibe Snap's version (CFBundleShortVersionString in Resources/Info.plist), or sets it:
 # scripts/version.sh 0.5.0
 set -euo pipefail
 cd "$(dirname "$0")/.."

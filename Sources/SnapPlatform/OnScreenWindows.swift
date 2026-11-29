@@ -1,6 +1,6 @@
 import AppKit
 import ApplicationServices
-import MagnetApplication
+import SnapApplication
 
 /// The private call every window manager uses to get an Accessibility window's window-server number. It's been
 /// stable for many macOS versions; if it ever fails, windows are matched by their frame instead.
@@ -17,7 +17,7 @@ public struct OnScreenWindows: WindowListing {
         frames(excludingID: (window as? AccessibilityWindow).flatMap(Self.windowID), frame: window.frame)
     }
 
-    /// Every normal window on screen (magnet-lab shows them).
+    /// Every normal window on screen (snap-lab shows them).
     public func allFrames() -> [CGRect] {
         frames(excludingID: nil, frame: nil)
     }

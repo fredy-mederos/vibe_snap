@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 tag="${1:?Usage: scripts/release-notes.sh vX.Y.Z}"
-repo="fredy-mederos/vibe_window_magnet"
+repo="fredy-mederos/vibe_snap"
 icon="https://raw.githubusercontent.com/$repo/main/Resources/AppIcon-1024.png"
 
 ref="$tag"
@@ -14,10 +14,10 @@ previous=$(git describe --tags --abbrev=0 --match 'v[0-9]*' "$ref^" 2>/dev/null 
 
 cat <<NOTES
 <p align="center">
-  <img src="$icon" width="80" alt="Vibe Window Magnet icon" />
+  <img src="$icon" width="80" alt="Vibe Snap icon" />
 </p>
 
-Download **VibeWindowMagnet.dmg** below, open it and drag Vibe Window Magnet into Applications. It lives in the menu bar, asks once for Accessibility access (to move windows), and tells you when a new version is out (Check for Updates…, in its menu).
+Download **VibeSnap.dmg** below, open it and drag Vibe Snap into Applications. It lives in the menu bar, asks once for Accessibility access (to move windows), and tells you when a new version is out (Check for Updates…, in its menu).
 
 NOTES
 
@@ -28,5 +28,5 @@ if [[ -n "$previous" ]]; then
   echo
   echo "**Full changelog**: https://github.com/$repo/compare/$previous...$tag"
 else
-  echo "The first release: [the README](https://github.com/$repo#readme) describes what Vibe Window Magnet does."
+  echo "The first release: [the README](https://github.com/$repo#readme) describes what Vibe Snap does."
 fi

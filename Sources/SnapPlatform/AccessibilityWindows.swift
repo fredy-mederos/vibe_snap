@@ -1,7 +1,7 @@
 import AppKit
 import ApplicationServices
-import MagnetApplication
-import MagnetDomain
+import SnapApplication
+import SnapDomain
 
 /// Another app's window, reached through Accessibility.
 @MainActor

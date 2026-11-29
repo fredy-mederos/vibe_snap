@@ -189,7 +189,7 @@ final class ColumnsPicture: NSView {
     }
 }
 
-/// Draws custom menu rows into an image, for checking them without opening the menu (magnet-lab menu).
+/// Draws custom menu rows into an image, for checking them without opening the menu (snap-lab menu).
 @MainActor
 public enum MenuSnapshot {
     public static func png(of views: [NSView], appearance: NSAppearance?) -> Data? {

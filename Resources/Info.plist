@@ -7,19 +7,19 @@
 	<key>CFBundleIconFile</key>
 	<string>AppIcon</string>
 	<key>CFBundleExecutable</key>
-	<string>VibeWindowMagnet</string>
+	<string>VibeSnap</string>
 	<key>CFBundleIdentifier</key>
-	<string>com.fredymederos.VibeWindowMagnet</string>
+	<string>com.fredymederos.VibeSnap</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>Vibe Window Magnet</string>
+	<string>Vibe Snap</string>
 	<key>CFBundleDisplayName</key>
-	<string>Vibe Window Magnet</string>
+	<string>Vibe Snap</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>1.0.0</string>
+	<string>1.1.0</string>
 	<key>CFBundleVersion</key>
 	<string>1</string>
 	<key>LSMinimumSystemVersion</key>

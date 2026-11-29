@@ -1,4 +1,4 @@
-import MagnetDomain
+import SnapDomain
 
 /// Turning snapping on and off: listens to the pointer only while it's on and allowed, and remembers the choice.
 @MainActor

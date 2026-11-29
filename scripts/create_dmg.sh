@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Builds Vibe Window Magnet (release, for Apple silicon and Intel) with scripts/build-app.sh, signs it with a Developer ID and
-# packs it into dist/VibeWindowMagnet.dmg, signed too. scripts/release.sh runs this, then scripts/notarize_dmg.sh.
+# Builds Vibe Snap (release, for Apple silicon and Intel) with scripts/build-app.sh, signs it with a Developer ID and
+# packs it into dist/VibeSnap.dmg, signed too. scripts/release.sh runs this, then scripts/notarize_dmg.sh.
 #
 # Usage: APP_SIGN_IDENTITY="Developer ID Application: Your Name (TEAMID)" scripts/create_dmg.sh
 set -euo pipefail
@@ -8,10 +8,10 @@ cd "$(dirname "$0")/.."
 
 : "${APP_SIGN_IDENTITY:?Set APP_SIGN_IDENTITY, e.g. \"Developer ID Application: Your Name (TEAMID)\"}"
 
-name="Vibe Window Magnet"
+name="Vibe Snap"
 app="dist/$name.app"
 staging="dist/dmg-staging"
-dmg="dist/VibeWindowMagnet.dmg"
+dmg="dist/VibeSnap.dmg"
 
 # A release is built from a commit: build-app.sh stamps its hash (shown in the menu), with "+" for
 # uncommitted changes.
@@ -37,5 +37,5 @@ rm -rf "$staging"
 plist="$app/Contents/Info.plist"
 version=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$plist")
 build=$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$plist")
-commit=$(/usr/libexec/PlistBuddy -c "Print :VWMGitCommit" "$plist")
+commit=$(/usr/libexec/PlistBuddy -c "Print :VSGitCommit" "$plist")
 echo "Created $dmg: $name $version (build $build, $commit)"

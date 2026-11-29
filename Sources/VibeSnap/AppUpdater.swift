@@ -1,13 +1,13 @@
 import AppKit
 import UpdateCheck
 
-/// Checks GitHub for a newer Vibe Window Magnet: a few seconds after launch (at most once an hour), once a day while
+/// Checks GitHub for a newer Vibe Snap: a few seconds after launch (at most once an hour), once a day while
 /// it runs, and when asked (Check for Updates… in the menu). Each check is one request (`ReleaseFeed`); nothing is
 /// downloaded until the person chooses to. A newer version shows in the menu as Update Available.
 @MainActor
 final class AppUpdater {
-    static let repository = "fredy-mederos/vibe_window_magnet"
-    static let diskImageName = "VibeWindowMagnet.dmg"
+    static let repository = "fredy-mederos/vibe_snap"
+    static let diskImageName = "VibeSnap.dmg"
     static var repositoryURL: URL { URL(string: "https://github.com/\(repository)")! }
 
     /// The newest release GitHub named at the last check, kept between launches.

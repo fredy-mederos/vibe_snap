@@ -1,9 +1,9 @@
 import AppKit
 import ApplicationServices
-import MagnetApplication
-import MagnetDomain
-import MagnetPlatform
-import MagnetUI
+import SnapApplication
+import SnapDomain
+import SnapPlatform
+import SnapUI
 
 @MainActor
 enum Lab {
@@ -215,7 +215,7 @@ enum Lab {
         case "permission": .needsPermission
         default: .on
         }
-        let header = MenuHeaderView(title: "Vibe Window Magnet", icon: icon) { _ in }
+        let header = MenuHeaderView(title: "Vibe Snap", icon: icon) { _ in }
         header.update(status: status, isEnabled: status != .off)
         let appearance = NSAppearance(named: options.flag("dark") ? .darkAqua : .aqua)
         guard let data = MenuSnapshot.png(of: [header, MenuHelpView()], appearance: appearance) else {
@@ -243,7 +243,7 @@ enum Lab {
     static func windowAt(_ point: CGPoint?) -> Int32 {
         let point = point ?? NSEvent.mouseLocation
         guard AXIsProcessTrusted() else {
-            print("This process isn't allowed to use Accessibility (magnet-lab trust).")
+            print("This process isn't allowed to use Accessibility (snap-lab trust).")
             return 1
         }
         guard let window = AccessibilityWindowLocator().accessibilityWindow(at: point) else {
@@ -263,7 +263,7 @@ enum Lab {
         let frame = options.string("frame").flatMap(Options.rect) ?? CGRect(x: 900, y: 400, width: 800, height: 600)
         let window = NSWindow(contentRect: frame, styleMask: [.titled, .closable, .resizable, .miniaturizable],
                               backing: .buffered, defer: false)
-        window.title = "Magnet Lab"
+        window.title = "Snap Lab"
         window.setFrame(frame, display: true)
         let label = NSTextField(labelWithString: "Drag me by the title bar")
         label.font = .systemFont(ofSize: 24, weight: .medium)
@@ -297,7 +297,7 @@ enum Lab {
             return 2
         }
         guard CGPreflightPostEventAccess() else {
-            print("This process isn't allowed to post events (magnet-lab trust).")
+            print("This process isn't allowed to post events (snap-lab trust).")
             return 1
         }
         let coordinates = Screens.coordinates

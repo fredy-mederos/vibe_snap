@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Has Apple notarize dist/VibeWindowMagnet.dmg and staples the ticket to it, so it opens without a warning.
+# Has Apple notarize dist/VibeSnap.dmg and staples the ticket to it, so it opens without a warning.
 #
 # Credentials, the first that's set:
 #   an App Store Connect API key: NOTARY_KEY (the .p8 file), NOTARY_KEY_ID, NOTARY_ISSUER; by default read from
@@ -9,7 +9,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-dmg="dist/VibeWindowMagnet.dmg"
+dmg="dist/VibeSnap.dmg"
 
 asc_config="$HOME/.appstoreconnect/config"
 if [[ -z "${NOTARY_KEY_ID:-}" && -z "${NOTARY_KEYCHAIN_PROFILE:-}" && -z "${NOTARY_APPLE_ID:-}" && -f "$asc_config" ]]; then

@@ -1,5 +1,5 @@
 import AppKit
-import MagnetApplication
+import SnapApplication
 
 /// Pointer events from every other app, through NSEvent's global monitors. Escape while dragging cancels.
 @MainActor

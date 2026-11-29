@@ -1,5 +1,5 @@
 import AppKit
-import MagnetDomain
+import SnapDomain
 
 /// The preview's drawing: an accent-colored rounded rectangle and a label with the width.
 @MainActor
@@ -68,7 +68,7 @@ public final class SnapPreviewView: NSView {
         needsDisplay = true
     }
 
-    /// The view drawn into an image, for checking how a preview looks without showing it (magnet-lab).
+    /// The view drawn into an image, for checking how a preview looks without showing it (snap-lab).
     public func pngData(size: CGSize, for target: SnapTarget, appearance: NSAppearance? = nil) -> Data? {
         if let appearance { self.appearance = appearance }
         frame = CGRect(origin: .zero, size: size)

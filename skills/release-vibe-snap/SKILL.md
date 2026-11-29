@@ -1,12 +1,12 @@
 ---
-name: release-vibe-window-magnet
-description: "Publish a Vibe Window Magnet release end-to-end: check the repository, resolve the version, build a signed and notarized VibeWindowMagnet.dmg, tag it and publish a GitHub release with the DMG. Use when asked to release or publish Vibe Window Magnet, cut a new version, or upload a DMG to GitHub. Not for `scripts/build-app.sh --install`, which only installs a local build."
+name: release-vibe-snap
+description: "Publish a Vibe Snap release end-to-end: check the repository, resolve the version, build a signed and notarized VibeSnap.dmg, tag it and publish a GitHub release with the DMG. Use when asked to release or publish Vibe Snap, cut a new version, or upload a DMG to GitHub. Not for `scripts/build-app.sh --install`, which only installs a local build."
 ---
 
-# Release Vibe Window Magnet
+# Release Vibe Snap
 
-Installed copies ask GitHub for the newest release (`Sources/VibeWindowMagnet/AppUpdater.swift`) at launch and once a
-day. They compare the tag (`vX.Y.Z`) with their own version and offer the attached `VibeWindowMagnet.dmg`.
+Installed copies ask GitHub for the newest release (`Sources/VibeSnap/AppUpdater.swift`) at launch and once a
+day. They compare the tag (`vX.Y.Z`) with their own version and offer the attached `VibeSnap.dmg`.
 
 ## Workflow
 
@@ -25,11 +25,11 @@ APP_SIGN_IDENTITY="Developer ID Application: Fredy Mederos Leon (R72WZKM2MR)" sc
 4. `git push`, then `git tag vX.Y.Z && git push origin vX.Y.Z`.
 5. Publish:
 ```bash
-gh release create vX.Y.Z dist/VibeWindowMagnet.dmg --repo fredy-mederos/vibe_window_magnet \
-  --title "Vibe Window Magnet vX.Y.Z" --notes-file <(scripts/release-notes.sh vX.Y.Z)
+gh release create vX.Y.Z dist/VibeSnap.dmg --repo fredy-mederos/vibe_snap \
+  --title "Vibe Snap vX.Y.Z" --notes-file <(scripts/release-notes.sh vX.Y.Z)
 ```
-6. Check: `curl -s https://api.github.com/repos/fredy-mederos/vibe_window_magnet/releases/latest | grep -E '"(tag_name|browser_download_url)"'`
-   shows `vX.Y.Z` and `VibeWindowMagnet.dmg`.
+6. Check: `curl -s https://api.github.com/repos/fredy-mederos/vibe_snap/releases/latest | grep -E '"(tag_name|browser_download_url)"'`
+   shows `vX.Y.Z` and `VibeSnap.dmg`.
 
 ## Guardrails
 

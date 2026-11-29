@@ -1,7 +1,7 @@
 import AppKit
-import MagnetApplication
-import MagnetDomain
-import MagnetPlatform
+import SnapApplication
+import SnapDomain
+import SnapPlatform
 
 /// The composition root: builds the platform adapters, hands them to the application's services and the menu.
 @MainActor

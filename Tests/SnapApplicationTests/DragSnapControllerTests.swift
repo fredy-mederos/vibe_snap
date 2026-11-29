@@ -1,7 +1,7 @@
 import CoreGraphics
 import Testing
-import MagnetApplication
-import MagnetDomain
+import SnapApplication
+import SnapDomain
 
 // Fakes for the ports: a window that moves only when the test says so, a preview that records what it showed.
 

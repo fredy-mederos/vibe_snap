@@ -1,11 +1,11 @@
 import Foundation
 
-/// What the menu's version line shows about this copy of Vibe Window Magnet. scripts/build-app.sh stamps the build
+/// What the menu's version line shows about this copy of Vibe Snap. scripts/build-app.sh stamps the build
 /// number (the number of commits), the commit and the build time into Info.plist; `swift run` builds have none.
 enum BuildInfo {
     private static var info: [String: Any] { Bundle.main.infoDictionary ?? [:] }
 
-    static let name = "Vibe Window Magnet"
+    static let name = "Vibe Snap"
 
     /// `0.4.0`, or "–" when run with `swift run`.
     static var version: String { info["CFBundleShortVersionString"] as? String ?? "–" }
@@ -21,11 +21,11 @@ enum BuildInfo {
     /// It was built with changes that weren't committed yet (stamped as a `+` after the hash).
     static var hasLocalChanges: Bool { stampedCommit?.hasSuffix("+") ?? false }
 
-    private static var stampedCommit: String? { info["VWMGitCommit"] as? String }
+    private static var stampedCommit: String? { info["VSGitCommit"] as? String }
 
     /// When it was built: the stamped time, or else when the executable was linked.
     static var date: Date? {
-        if let stamp = info["VWMBuildDate"] as? String, let date = try? Date(stamp, strategy: .iso8601) { return date }
+        if let stamp = info["VSBuildDate"] as? String, let date = try? Date(stamp, strategy: .iso8601) { return date }
         guard let executable = Bundle.main.executableURL else { return nil }
         return (try? executable.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
     }
@@ -49,7 +49,7 @@ enum BuildInfo {
         return text
     }
 
-    /// For pasting into a bug report: `Vibe Window Magnet 1.2.0 (20, fee5ec6), Release, built 2026-10-11 09:22`.
+    /// For pasting into a bug report: `Vibe Snap 1.2.0 (20, fee5ec6), Release, built 2026-10-11 09:22`.
     static var summary: String {
         let details = [build, commit.map { hasLocalChanges ? $0 + "+" : $0 }].compactMap { $0 }.joined(separator: ", ")
         let built = date.map { ", built " + $0.formatted(.iso8601.year().month().day().dateSeparator(.dash)) + " "

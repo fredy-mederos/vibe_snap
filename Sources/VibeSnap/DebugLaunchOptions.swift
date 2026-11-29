@@ -1,6 +1,6 @@
 import AppKit
-import MagnetDomain
-import MagnetPlatform
+import SnapDomain
+import SnapPlatform
 
 /// Launch arguments for checking the app by hand or from scripts, in debug builds only:
 ///

@@ -1,6 +1,6 @@
 import AppKit
 import ApplicationServices
-import MagnetApplication
+import SnapApplication
 import ServiceManagement
 
 /// The Accessibility permission (System Settings → Privacy & Security → Accessibility).

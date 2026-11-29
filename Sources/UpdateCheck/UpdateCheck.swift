@@ -1,6 +1,6 @@
 import Foundation
 
-// The same file in Vibe GitTree, Vibe Notepad, Vibe Clean and Vibe Window Magnet (here public, in its own module):
+// The same file in Vibe GitTree, Vibe Notepad, Vibe Clean and Vibe Snap (here public, in its own module):
 // when it changes in one, copy it to the others.
 
 /// The newest release of an app on GitHub, as far as checking for updates needs it.

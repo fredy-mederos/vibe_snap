@@ -1,4 +1,4 @@
-# Vibe Window Magnet: notes for agents
+# Vibe Snap: notes for agents
 
 This app is written and maintained only by agents; Fredy doesn't review the code. Keep it the way it is now:
 clean architecture, SOLID, small focused types, tests for every rule. Work in a git worktree off `origin/main`
@@ -8,20 +8,20 @@ clean architecture, SOLID, small focused types, tests for every rule. Work in a 
 
 Dependencies only point inwards: App → Platform → Application → Domain (UI is used by App and Platform).
 
-- `MagnetDomain`: entities and rules, pure geometry with no AppKit. `ZoneDetector` (which edge/corner the pointer
+- `SnapDomain`: entities and rules, pure geometry with no AppKit. `ZoneDetector` (which edge/corner the pointer
   is at, only outer edges count), `SnapLayout` (zone + width in grid columns → frame), `SnapSession` (the state
   machine for one drag: lock a column at an edge, widen/narrow with sideways movement, release when far away),
   `ScreenCoordinates` (Cocoa ↔ Accessibility flip). Coordinates are Cocoa's global ones everywhere.
-- `MagnetApplication`: use cases and the ports (protocols) they need. `DragSnapController` turns pointer events into
+- `SnapApplication`: use cases and the ports (protocols) they need. `DragSnapController` turns pointer events into
   previews and the final move; `SnappingService` turns snapping on/off with the permission and the preference.
   `Ports.swift` lists every port. No AppKit here either.
-- `MagnetUI`: views only (the snap preview, the menu's header with the switch, the How It Works rows). AppKit
-  drawing, no system access, so magnet-lab can draw them into PNGs.
-- `MagnetPlatform`: adapters for the ports: Accessibility windows, the window server's on-screen window list,
+- `SnapUI`: views only (the snap preview, the menu's header with the switch, the How It Works rows). AppKit
+  drawing, no system access, so snap-lab can draw them into PNGs.
+- `SnapPlatform`: adapters for the ports: Accessibility windows, the window server's on-screen window list,
   NSEvent global monitors, NSScreen, the preview panel, the Accessibility permission, the login item, UserDefaults.
 - `UpdateCheck`: the GitHub release check shared with the other Vibe apps (same file; keep them in sync).
-- `VibeWindowMagnet`: the composition root (`AppDelegate`), the menu bar menu, the updater, build info.
-- `magnet-lab`: the developer tool (below).
+- `VibeSnap`: the composition root (`AppDelegate`), the menu bar menu, the updater, build info.
+- `snap-lab`: the developer tool (below).
 
 New behaviour goes in the domain or application layer with tests first; platform code stays thin.
 
@@ -46,17 +46,17 @@ The numbers live in `SnapRules`.
 
 ```bash
 swift test                                   # every rule and use case, with fakes; no permissions needed
-swift run magnet-lab help                    # the developer tool
-swift run magnet-lab simulate edge:left push:-140 move:140,0 at:70,1400 drop   # replay a drag, print previews
-swift run magnet-lab simulate --window 2293,0,1147,1407 edge:top drop   # …with a window already on the right
-swift run magnet-lab neighbors               # the real windows on screen and what each column would attach to
-swift run magnet-lab zones --display 3440x1440   # every zone's frame at every width
-swift run magnet-lab preview center 6 --out /tmp/p.png --dark   # draw the preview to a PNG and look at it
-swift run magnet-lab show left 5             # show the real preview panel for a few seconds
-swift run magnet-lab menu --dark --status permission --out /tmp/m.png   # draw the menu's custom rows
-swift run magnet-lab trust                   # can this process use Accessibility / post events?
-swift run magnet-lab test-window             # a window to drag that prints its frame as it moves
-swift run magnet-lab drag --from 1300,988 --to 0,700 --push -140   # a real drag with synthetic events
+swift run snap-lab help                    # the developer tool
+swift run snap-lab simulate edge:left push:-140 move:140,0 at:70,1400 drop   # replay a drag, print previews
+swift run snap-lab simulate --window 2293,0,1147,1407 edge:top drop   # …with a window already on the right
+swift run snap-lab neighbors               # the real windows on screen and what each column would attach to
+swift run snap-lab zones --display 3440x1440   # every zone's frame at every width
+swift run snap-lab preview center 6 --out /tmp/p.png --dark   # draw the preview to a PNG and look at it
+swift run snap-lab show left 5             # show the real preview panel for a few seconds
+swift run snap-lab menu --dark --status permission --out /tmp/m.png   # draw the menu's custom rows
+swift run snap-lab trust                   # can this process use Accessibility / post events?
+swift run snap-lab test-window             # a window to drag that prints its frame as it moves
+swift run snap-lab drag --from 1300,988 --to 0,700 --push -140   # a real drag with synthetic events
 swift scripts/make-icon.swift                # redraw Resources/AppIcon.icns and AppIcon-1024.png
 CONFIG=debug scripts/build-app.sh --install  # build, sign, install to ~/Applications and launch
 ```
@@ -69,5 +69,5 @@ Debug builds accept `-ShowPreview left|center|right-top…` (and `-PreviewSpan N
 
 ## Releases
 
-`skills/release-vibe-window-magnet/SKILL.md` runs a whole release (version, signed + notarized DMG, tag, GitHub
+`skills/release-vibe-snap/SKILL.md` runs a whole release (version, signed + notarized DMG, tag, GitHub
 release). Installed copies find a new release within a day (Check for Updates… in the menu).

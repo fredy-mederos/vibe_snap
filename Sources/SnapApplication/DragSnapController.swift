@@ -1,5 +1,5 @@
 import CoreGraphics
-import MagnetDomain
+import SnapDomain
 
 /// Turns pointer events into snapping: notices when a drag is moving a window, shows the preview while the pointer
 /// is at an edge, and moves the window there when the button is released.

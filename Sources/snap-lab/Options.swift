@@ -1,6 +1,6 @@
 import CoreGraphics
-import MagnetDomain
-import MagnetPlatform
+import SnapDomain
+import SnapPlatform
 
 /// Command-line options: `--name value` pairs and flags; whatever's left are positional arguments.
 struct Options {

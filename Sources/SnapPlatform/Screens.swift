@@ -1,6 +1,6 @@
 import AppKit
-import MagnetApplication
-import MagnetDomain
+import SnapApplication
+import SnapDomain
 
 /// The connected displays, from NSScreen.
 @MainActor
