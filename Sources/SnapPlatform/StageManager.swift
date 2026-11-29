@@ -1,4 +1,5 @@
 import AppKit
+import os
 import SnapApplication
 import SnapDomain
 
@@ -50,10 +51,13 @@ public final class EventTapPointerFence: PointerFencing {
 
     public init() {}
 
+    nonisolated private static let log = Logger(subsystem: "com.fredymederos.VibeSnap", category: "fence")
+
     public func fence(minX: CGFloat?) {
         Self.minX = minX
         if minX != nil, Self.tap == nil { install() }
         if let tap = Self.tap { CGEvent.tapEnable(tap: tap, enable: minX != nil) }
+        Self.log.notice("fence \(minX.map { "up at x \(Int($0))" } ?? "down", privacy: .public)")
     }
 
     private func install() {
@@ -69,6 +73,7 @@ public final class EventTapPointerFence: PointerFencing {
 
     private static let callback: CGEventTapCallBack = { _, type, event, _ in
         if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
+            log.notice("the tap was switched off by the system (\(type == .tapDisabledByTimeout ? "timeout" : "input", privacy: .public))")
             if minX != nil, let tap { CGEvent.tapEnable(tap: tap, enable: true) }
             return Unmanaged.passUnretained(event)
         }
@@ -78,7 +83,8 @@ public final class EventTapPointerFence: PointerFencing {
         }
         // The button is up: the drag is over, so the fence goes down here too, even if Vibe Snap never hears of
         // the release. Nothing after it is held.
-        if type == .leftMouseUp {
+        if type == .leftMouseUp, minX != nil {
+            log.notice("fence down at the button's release")
             minX = nil
             if let tap { CGEvent.tapEnable(tap: tap, enable: false) }
         }

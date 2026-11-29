@@ -62,7 +62,17 @@ public final class DragSnapController {
         return false
     }
 
+    /// Handling an event slower than this is traced: the pointer events come from the main thread.
+    static let slowHandling: Duration = .milliseconds(50)
+
     public func handle(_ event: PointerEvent) {
+        let start = ContinuousClock.now
+        process(event)
+        let took = ContinuousClock.now - start
+        if took > Self.slowHandling { trace?("slow: \(took) handling \(event)") }
+    }
+
+    private func process(_ event: PointerEvent) {
         switch event {
         case .down(let point):
             finish(applying: false)

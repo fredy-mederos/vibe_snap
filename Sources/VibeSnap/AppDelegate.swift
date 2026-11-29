@@ -18,10 +18,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                                             displays: Screens(),
                                             preview: SnapPreviewOverlay(), strip: StageManagerStripReader(),
                                             pointerFence: EventTapPointerFence())
-        // Every press and decision, for diagnosing a drag that doesn't snap:
-        // log stream --level debug --predicate 'subsystem == "com.fredymederos.VibeSnap"'
+        // Every press and decision, kept by the system log so a drag that went wrong can be looked up afterwards:
+        // /usr/bin/log show --last 1h --predicate 'subsystem == "com.fredymederos.VibeSnap"'
         let log = Logger(subsystem: "com.fredymederos.VibeSnap", category: "drag")
-        controller.trace = { log.debug("\($0, privacy: .public)") }
+        controller.trace = { log.notice("\($0, privacy: .public)") }
         snapping = SnappingService(events: GlobalPointerEvents(), controller: controller, permission: permission,
                                    preferences: UserDefaultsPreferences())
         menu = StatusMenuController(snapping: snapping, loginItem: MainAppLoginItem(),

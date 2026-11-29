@@ -2,7 +2,7 @@ import AppKit
 
 /// A nearly opaque backdrop laid over the menu's glass, so its words (and the green and orange states) read well on
 /// any wallpaper. macOS gives an app no say in how see-through its menu is, so this adds a view to the menu's window,
-/// behind the items and in front of the glass; a bit of the glass still shows through.
+/// at the back of its content (behind the items, in front of the glass); a bit of the glass still shows through.
 @MainActor
 public enum MenuBackdrop {
     /// How much of the window background color covers the glass: 1 is solid.
@@ -12,11 +12,10 @@ public enum MenuBackdrop {
 
     /// Adds the backdrop to the menu's `window`, once.
     public static func install(in window: NSWindow) {
-        guard let content = window.contentView, let frame = content.superview,
-              !frame.subviews.contains(where: { $0 is BackdropView }) else { return }
-        let backdrop = BackdropView(frame: frame.bounds)
+        guard let content = window.contentView, !content.subviews.contains(where: { $0 is BackdropView }) else { return }
+        let backdrop = BackdropView(frame: content.bounds)
         backdrop.autoresizingMask = [.width, .height]
-        frame.addSubview(backdrop, positioned: .below, relativeTo: content)
+        content.addSubview(backdrop, positioned: .below, relativeTo: nil)
     }
 }
 
