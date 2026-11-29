@@ -8,15 +8,28 @@ import SnapDomain
 public final class AccessibilityWindow: MovableWindow {
     public let element: AXUIElement
     public let pid: pid_t
+    /// Its window-server number, to follow it while it's dragged; nil when the private call fails.
+    public let windowID: CGWindowID?
 
     public init(element: AXUIElement, pid: pid_t) {
         self.element = element
         self.pid = pid
+        windowID = WindowServer.windowID(of: element)
     }
 
     public var title: String? { element.string(kAXTitleAttribute) }
 
+    /// The window server's frame, which follows a drag as it happens; Accessibility's (which only updates when
+    /// the drag ends) when the window server doesn't know the window.
     public var frame: CGRect? {
+        if let windowID, let bounds = WindowServer.bounds(of: windowID) {
+            return Screens.coordinates.flipped(bounds)
+        }
+        return accessibilityFrame
+    }
+
+    /// Where Accessibility says the window is.
+    public var accessibilityFrame: CGRect? {
         guard let position = element.point(kAXPositionAttribute), let size = element.size(kAXSizeAttribute) else {
             return nil
         }

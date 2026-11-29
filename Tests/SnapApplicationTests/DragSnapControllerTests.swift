@@ -65,18 +65,32 @@ final class FakePreview: SnapPreviewing {
     }
 
     /// Drags the title bar from `from` to `to` in steps, moving the window along like the window server does.
-    func drag(_ controller: DragSnapController, from: CGPoint, to: CGPoint, steps: Int = 10, movesWindow: Bool = true) {
+    /// `lag`: steps the window stays put before it catches up with the pointer, as macOS does at the start of a
+    /// drag (and a busy app's window does for longer).
+    func drag(_ controller: DragSnapController, from: CGPoint, to: CGPoint, steps: Int = 10, movesWindow: Bool = true,
+              lag: Int = 0) {
         controller.handle(.down(from))
+        let start = window.current
         var last = from
         for step in 1...steps {
             let t = CGFloat(step) / CGFloat(steps)
             let point = CGPoint(x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t)
-            if movesWindow, let frame = window.current {
-                window.current = frame.offsetBy(dx: point.x - last.x, dy: point.y - last.y)
+            if movesWindow, step > lag, let start {
+                window.current = start.offsetBy(dx: point.x - from.x, dy: point.y - from.y)
             }
             controller.handle(.dragged(point, deltaX: point.x - last.x))
             last = point
         }
+    }
+
+    @Test func aWindowThatStartsMovingLateStillSnaps() {
+        let controller = makeController()
+        // The pointer travels about 270 pt before the window follows.
+        drag(controller, from: CGPoint(x: 1200, y: 990), to: CGPoint(x: 1720, y: 1440), steps: 20, lag: 8)
+        #expect(controller.isSnappingDrag)
+        #expect(controller.target?.zone == Zone(.center))
+        controller.handle(.up(CGPoint(x: 1720, y: 1440)))
+        #expect(window.applied.count == 1)
     }
 
     @Test func droppingAtTheLeftEdgeSnapsTheWindow() {

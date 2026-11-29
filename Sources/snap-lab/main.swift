@@ -33,6 +33,9 @@ snap-lab: tools for developing Vibe Snap
   snap-lab tiling [--open edgeTiling|menuBarFill|missionControlTopDrag]
       macOS's tiling settings that clash with snapping, whether each is on, and where System Settings has them,
       in its own words. --open opens System Settings at that switch, as clicking it in the menu does.
+  snap-lab live [--seconds N]
+      Runs the app's real snapping (global mouse monitors, Accessibility, the preview panel) in this process and
+      prints every press, release and decision as you (or snap-lab drag) drag windows. Needs Accessibility (trust).
   snap-lab trust
       Whether this process may use Accessibility and post events (the windows and drag commands need it).
   snap-lab window-at X,Y
@@ -65,6 +68,7 @@ func run(_ arguments: [String]) -> Int32 {
     case "menu": return Lab.menu(options)
     case "tiling": return Lab.tiling(options)
     case "trust": return Lab.trust()
+    case "live": return Lab.live(options)
     case "window-at": return Lab.windowAt(options.rest.first.flatMap(Options.point))
     case "test-window": return Lab.testWindow(options)
     case "drag": return Lab.drag(options)

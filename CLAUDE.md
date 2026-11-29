@@ -77,6 +77,8 @@ swift run snap-lab menu --lang es --tiling on --out /tmp/m.png   # …in Spanish
 swift run snap-lab tiling                  # the clashing macOS settings, on or off, in System Settings' words
 swift run snap-lab tiling --open edgeTiling   # open System Settings right at that switch, as the menu does
 swift run snap-lab trust                   # can this process use Accessibility / post events?
+swift run snap-lab live --seconds 20       # the real snapping in this process, printing every press and decision
+log stream --level debug --predicate 'subsystem == "com.fredymederos.VibeSnap"'   # the same from the running app
 swift run snap-lab test-window             # a window to drag that prints its frame as it moves
 swift run snap-lab drag --from 1300,988 --to 0,700 --push -140   # a real drag with synthetic events
 swift scripts/make-icon.swift                # redraw Resources/AppIcon.icns and AppIcon-1024.png
@@ -90,6 +92,15 @@ Every snap-lab command takes `--lang de` (any of the 21) to draw and word things
 Debug builds accept `-DumpMenu FILE` (writes the real menu's items as text and quits; add `-AppleLanguages '(ja)'`
 for another language), `-ShowPreview left|center|right-top…` (and `-PreviewSpan N`) to show a preview at launch, and
 `-UpdateRepository owner/name` / `-CheckForUpdates YES` to try the updater.
+
+## Watching real drags
+
+Unit tests use fake windows; real drags have surprises, so check them for real after touching the drag path:
+`snap-lab live` in one shell, then `snap-lab drag --from <title bar> --to <edge>` on a real app's window (TextEdit:
+`osascript -e 'tell application "TextEdit" to make new document'`; read its frame with System Events), or drag by
+hand. Lessons so far: Accessibility reports a dragged window's old position until the drag ends, so a window's
+`frame` comes from the window server (`WindowServer.bounds`), which follows it live; and macOS starts moving a
+window only after the pointer has travelled a while, so there's no deadline for the window to start moving.
 
 ## Releases
 

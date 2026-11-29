@@ -4,9 +4,10 @@ import SnapDomain
 /// Turns pointer events into snapping: notices when a drag is moving a window, shows the preview while the pointer
 /// is at an edge, and moves the window there when the button is released.
 ///
-/// A drag counts as a window drag when the window under the press moves without changing size within the first
-/// `detectionDistance` points; anything else (selecting text, resizing, dragging files) is left alone. The window
-/// is looked up at the press, before the window server starts moving it.
+/// A drag counts as a window drag once the window under the press moves without changing size; anything else
+/// (selecting text, resizing, dragging files) is left alone. The window is looked up at the press, before the
+/// window server starts moving it. There's no deadline: macOS starts moving a window only after the pointer has
+/// travelled a bit, and a slow app's window can lag well behind the pointer.
 @MainActor
 public final class DragSnapController {
     private let windows: WindowLocating
@@ -14,12 +15,12 @@ public final class DragSnapController {
     private let otherWindows: WindowListing
     private let preview: SnapPreviewing
     private var session: SnapSession
-    /// How far the pointer may move before the window under it has to have moved along.
-    public var detectionDistance: CGFloat = 40
+    /// Says what the controller decides and why (the app logs it; snap-lab live prints it).
+    public var trace: ((String) -> Void)?
 
     private enum Phase {
         case idle
-        case watching(start: CGPoint, window: MovableWindow, initial: CGRect)
+        case watching(window: MovableWindow, initial: CGRect)
         case snapping(window: MovableWindow)
         /// Not a window drag, or cancelled: nothing happens until the button is released.
         case ignoring
@@ -51,9 +52,11 @@ public final class DragSnapController {
         case .down(let point):
             finish(applying: false)
             if let window = windows.window(at: point), let initial = window.frame {
-                phase = .watching(start: point, window: window, initial: initial)
+                phase = .watching(window: window, initial: initial)
+                trace?("press at \(Self.text(point)): window \(Self.text(initial))")
             } else {
                 phase = .ignoring
+                trace?("press at \(Self.text(point)): no movable window there")
             }
         case .dragged(let point, let deltaX):
             dragged(to: point, deltaX: deltaX)
@@ -70,20 +73,21 @@ public final class DragSnapController {
         switch phase {
         case .idle, .ignoring:
             return
-        case .watching(let start, let window, let initial):
+        case .watching(let window, let initial):
             guard let current = window.frame else {
                 phase = .ignoring
+                trace?("drag: the window's frame can't be read any more")
                 return
             }
             let moved = abs(current.minX - initial.minX) > 0.5 || abs(current.minY - initial.minY) > 0.5
             let resized = abs(current.width - initial.width) > 1 || abs(current.height - initial.height) > 1
             if resized {
                 phase = .ignoring
+                trace?("drag: the window is being resized, not moved")
             } else if moved {
                 phase = .snapping(window: window)
+                trace?("drag: the window moves along (now \(Self.text(current)))")
                 track(point, deltaX: deltaX, window: window)
-            } else if hypot(point.x - start.x, point.y - start.y) > detectionDistance {
-                phase = .ignoring
             }
         case .snapping(let window):
             track(point, deltaX: deltaX, window: window)
@@ -96,16 +100,26 @@ public final class DragSnapController {
         }
         guard target != shown else { return }
         shown = target
+        trace?(target.map { "preview \($0.zone) \($0.width) at \(Self.text($0.frame)), pointer \(Self.text(point))" }
+            ?? "no preview, pointer \(Self.text(point))")
         if let target { preview.show(target) } else { preview.hide() }
     }
 
     private func finish(applying: Bool) {
         if applying, case .snapping(let window) = phase, let target = session.target {
             window.setFrame(target.frame)
+            trace?("release: moved the window to \(Self.text(target.frame)), it's now \(window.frame.map(Self.text) ?? "?")")
+        } else if applying, case .snapping = phase {
+            trace?("release: no preview, the window stays")
         }
         if shown != nil { preview.hide() }
         shown = nil
         session.reset()
         phase = .idle
+    }
+
+    private static func text(_ point: CGPoint) -> String { "\(Int(point.x)),\(Int(point.y))" }
+    private static func text(_ rect: CGRect) -> String {
+        "x \(Int(rect.minX)) y \(Int(rect.minY)) w \(Int(rect.width)) h \(Int(rect.height))"
     }
 }

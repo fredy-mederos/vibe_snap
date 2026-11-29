@@ -286,6 +286,53 @@ enum Lab {
         return view
     }
 
+    // MARK: Live
+
+    static func live(_ options: Options) -> Int32 {
+        guard AXIsProcessTrusted() else {
+            print("This process isn't allowed to use Accessibility (snap-lab trust).")
+            return 1
+        }
+        let app = NSApplication.shared
+        app.setActivationPolicy(.accessory)
+        let controller = DragSnapController(windows: AccessibilityWindowLocator(), otherWindows: OnScreenWindows(),
+                                            displays: Screens(), preview: SnapPreviewOverlay())
+        let started = Date()
+        func say(_ text: String) {
+            print(String(format: "%6.2f  ", Date().timeIntervalSince(started)) + text)
+            fflush(stdout)
+        }
+        controller.trace = say
+        var drags = 0
+        let events = GlobalPointerEvents()
+        events.start { event in
+            switch event {
+            case .down(let point): drags = 0; say("down \(point.text)")
+            case .dragged(let point, let deltaX):
+                drags += 1
+                if drags == 1 || drags % 15 == 0 { say("dragged #\(drags) \(point.text) dx \(Int(deltaX))") }
+            case .up(let point): say("up \(point.text) after \(drags) drag events")
+            case .cancel: say("escape")
+            }
+            controller.handle(event)
+        }
+        let seconds = options.double("seconds") ?? 30
+        say("Listening for \(Int(seconds)) s: drag a window by its title bar.")
+        // Global monitors are fed by the app's event loop, so run NSApp rather than just the run loop.
+        Timer.scheduledTimer(withTimeInterval: seconds, repeats: false) { _ in
+            MainActor.assumeIsolated {
+                events.stop()
+                app.stop(nil)
+                // stop takes effect after the next event; post one.
+                app.postEvent(NSEvent.otherEvent(with: .applicationDefined, location: .zero, modifierFlags: [],
+                                                 timestamp: 0, windowNumber: 0, context: nil, subtype: 0,
+                                                 data1: 0, data2: 0)!, atStart: false)
+            }
+        }
+        app.run()
+        return 0
+    }
+
     // MARK: Accessibility
 
     static func trust() -> Int32 {
@@ -326,6 +373,8 @@ enum Lab {
         label.frame = window.contentView!.bounds
         label.autoresizingMask = [.width, .height]
         window.contentView!.addSubview(label)
+        // Floating, so it's on top even when macOS won't let a command-line tool come to the front.
+        window.level = .floating
         window.makeKeyAndOrderFront(nil)
         app.activate()
         print("window \(window.frame.text)")

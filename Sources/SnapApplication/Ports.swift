@@ -7,7 +7,7 @@ import SnapDomain
 /// Another app's window that can be moved and resized.
 @MainActor
 public protocol MovableWindow: AnyObject {
-    /// Where the window is now; nil when its app stopped answering.
+    /// Where the window is now, following a drag while it happens; nil when its app stopped answering.
     var frame: CGRect? { get }
     func setFrame(_ frame: CGRect)
 }
