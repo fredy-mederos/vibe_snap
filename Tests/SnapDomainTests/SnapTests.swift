@@ -288,12 +288,38 @@ let laptop = Display(frame: CGRect(x: 3440, y: 0, width: 1512, height: 982),
         #expect(NeighborFinder().placedColumns(among: [centerThird], in: wide.visibleFrame).isEmpty)
     }
 
-    @Test func widerKeepsTheCenterAgainstItsNeighbor() {
+    @Test func theCenterAttachedOnTheRightWidensToTheLeft() {
+        // Its left edge is the free one, so it follows the pointer: left is wider, right narrower.
         var session = SnapSession()
         session.pointerMoved(to: CGPoint(x: 1720, y: 1440), deltaX: 0, displays: [wide]) { [rightThird] }
-        session.pointerMoved(to: CGPoint(x: 1860, y: 1440), deltaX: 140, displays: [wide]) { [] }
+        session.pointerMoved(to: CGPoint(x: 1580, y: 1440), deltaX: -140, displays: [wide]) { [] }
         #expect(session.target?.width.description == "1/2")
         #expect(session.target?.frame.maxX == 2293)
+        session.pointerMoved(to: CGPoint(x: 1860, y: 1440), deltaX: 280, displays: [wide]) { [] }
+        #expect(session.target?.width.description == "1/6")
+        #expect(session.target?.frame.maxX == 2293)
+    }
+
+    @Test func theCenterAttachedOnTheLeftWidensToTheRight() {
+        var session = SnapSession()
+        session.pointerMoved(to: CGPoint(x: 1720, y: 1440), deltaX: 0, displays: [wide]) { [leftThird] }
+        session.pointerMoved(to: CGPoint(x: 1860, y: 1440), deltaX: 140, displays: [wide]) { [] }
+        #expect(session.target?.width.description == "1/2")
+        #expect(session.target?.frame.minX == 1147)
+        session.pointerMoved(to: CGPoint(x: 1580, y: 1440), deltaX: -280, displays: [wide]) { [] }
+        #expect(session.target?.width.description == "1/6")
+    }
+
+    @Test func theWiderDirectionFollowsTheFreeEdge() {
+        func direction(_ column: Column, _ neighbors: Neighbors) -> CGFloat {
+            ColumnPlan(column: column, display: wide, displayIndex: 0, neighbors: neighbors).widerDirection
+        }
+        #expect(direction(.left, Neighbors(rightEdge: 2293)) == 1)
+        #expect(direction(.right, Neighbors(leftEdge: 1147)) == -1)
+        #expect(direction(.center, Neighbors()) == 1)
+        #expect(direction(.center, Neighbors(leftEdge: 1147)) == 1)
+        #expect(direction(.center, Neighbors(rightEdge: 2293)) == -1)
+        #expect(direction(.center, Neighbors(leftEdge: 860, rightEdge: 2293)) == 1)
     }
 }
 

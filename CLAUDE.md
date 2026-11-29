@@ -57,7 +57,8 @@ side, or chained edge to edge to one): the center column touches the window on i
 between two; a side column fills up to its neighbor. Without neighbors it starts at a third (4 of 12 grid columns).
 `ColumnPlan` holds the widths a column can take: the grid widths plus the one that fits ("Fit" when it's off the grid). While it shows, sideways movement steps through those widths, one every
 70 pt: pulling away from the edge widens, pushing into it narrows (the mouse still reports movement when
-the pointer is pinned). For the center column, right widens (up to full width) and left narrows. Moving 420 pt away
+the pointer is pinned). For the center column the free edge follows the pointer: attached to a window on its right, left widens;
+otherwise right widens (up to full width) and left narrows (`ColumnPlan.widerDirection`). Moving 420 pt away
 from a side edge, or 160 pt down from the top, drops the preview; Escape drops it until the button is released.
 The numbers live in `SnapRules`. `windowGap` (the menu's Space Between Windows, remembered in UserDefaults
 `snapping.windowGap`) shrinks the visible frame by half a gap into cells and each window by half a gap inside its

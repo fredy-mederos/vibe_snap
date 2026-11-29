@@ -7,7 +7,8 @@ import CoreGraphics
 /// through the column's widths (grid widths plus the one that fits against neighbors), one every
 /// `SnapRules.pointsPerColumn` points: pulling away from the edge makes the window wider, pushing into it narrower
 /// (the pointer doesn't move at the edge, but the mouse still reports how far it was pushed). For the center column,
-/// right is wider and left narrower. Sliding along a side edge into a corner picks the top or bottom half. Moving
+/// the free edge follows the pointer: attached to a window on its right, left is wider; otherwise right is wider
+/// (`ColumnPlan.widerDirection`). Sliding along a side edge into a corner picks the top or bottom half. Moving
 /// well away from the edge drops the preview.
 public struct SnapSession: Sendable {
     public var rules: SnapRules
@@ -33,7 +34,7 @@ public struct SnapSession: Sendable {
     public mutating func pointerMoved(to point: CGPoint, deltaX: CGFloat, displays: [Display],
                                       otherWindows: () -> [CGRect] = { [] }) -> SnapTarget? {
         if var lock, !shouldRelease(lock, at: point, displays: displays) {
-            let toWider = lock.plan.column == .right ? -deltaX : deltaX
+            let toWider = deltaX * lock.plan.widerDirection
             let lower = CGFloat(-lock.plan.startIndex) * rules.pointsPerColumn
             let upper = CGFloat(lock.plan.widths.count - 1 - lock.plan.startIndex) * rules.pointsPerColumn
             lock.travel = min(max(lock.travel + toWider, lower), upper)

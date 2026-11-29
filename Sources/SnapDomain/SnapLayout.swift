@@ -85,6 +85,17 @@ public struct ColumnPlan: Equatable, Sendable {
         self.startIndex = startIndex
     }
 
+    /// Which way the pointer goes to make the window wider: the way its free edge moves, so the edge follows the
+    /// pointer. 1 is right, -1 left. A side column grows away from its display edge; the center grows away from the
+    /// one neighbor it's attached to, and to the right when it's attached to none or to both (it grows both ways).
+    public var widerDirection: CGFloat {
+        switch column {
+        case .left: 1
+        case .right: -1
+        case .center: neighbors.rightEdge != nil && neighbors.leftEdge == nil ? -1 : 1
+        }
+    }
+
     /// The frame for the width at `index` (clamped) and a band of the display's height.
     public func target(widthIndex index: Int, band: Band) -> SnapTarget {
         let width = widths[min(max(index, 0), widths.count - 1)]
