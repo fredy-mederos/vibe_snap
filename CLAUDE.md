@@ -19,7 +19,8 @@ Dependencies only point inwards: App → Platform → UI → Application → Dom
   (`MacTilingOption`: edge tiling, fill at the menu bar, Mission Control at the top) and the ports to read them
   and to word them as System Settings does. No AppKit here either.
 - `SnapUI`: views only (the snap preview, the menu's header with the switch, the How It Works rows, the
-  `TilingGuideView` listing each clashing macOS switch) and `L10n`, the app's words. AppKit drawing, no system
+  `TilingGuideView` listing each clashing macOS switch, `MenuBackdrop`: a nearly opaque layer over the menu's glass so
+  it reads on any wallpaper) and `L10n`, the app's words. AppKit drawing, no system
   access, so snap-lab can draw them into PNGs.
 - `SnapPlatform`: adapters for the ports: Accessibility windows, the window server's on-screen window list,
   NSEvent global monitors, NSScreen, the preview panel, the Accessibility permission, the login item, UserDefaults,

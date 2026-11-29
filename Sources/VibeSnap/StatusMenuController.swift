@@ -32,6 +32,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         self.updater = updater
         super.init()
         menu.delegate = self
+        header.onWindow = { MenuBackdrop.install(in: $0) }
         menu.autoenablesItems = false
         statusItem.menu = menu
         updater.onChange = { [weak self] in self?.refreshIcon() }

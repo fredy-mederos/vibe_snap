@@ -83,6 +83,14 @@ public final class MenuHeaderView: NSView {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
 
+    /// Called with the menu's window each time the menu opens with this row in it.
+    public var onWindow: ((NSWindow) -> Void)?
+
+    public override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        if let window { onWindow?(window) }
+    }
+
     public func update(status value: SnappingStatus, isEnabled: Bool) {
         status.stringValue = value.text
         dot.color = value.color
